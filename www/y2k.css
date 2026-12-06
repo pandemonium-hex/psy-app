@@ -98,7 +98,7 @@ button.soft { background: linear-gradient(180deg, rgba(34,197,94,0.18) 0%, rgba(
 .ctrl-val { color: var(--lime-l); font-weight: 800; cursor: pointer; font-family: monospace; }
 input[type="range"] {
   -webkit-appearance: none; appearance: none; width: 100%; height: 8px;
-  background: repeating-linear-gradient(90deg, #132a1a 0px, #132a1a 6px, #07110a 6px, #07110a 8px);
+  background: linear-gradient(180deg, #060e08 0%, #102417 100%);
   border: 1px solid rgba(163,230,53,0.3); border-radius: 999px; outline: none; cursor: pointer;
 }
 input[type="range"]::-webkit-slider-thumb {
