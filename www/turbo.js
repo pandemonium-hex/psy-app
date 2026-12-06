@@ -89,3 +89,24 @@
     }
   };
 })();
+
+(function(){
+  var _prevArp = playArpNote;
+  playArpNote = function(){
+    var _origConn = AudioNode.prototype.connect;
+    AudioNode.prototype.connect = function(dest){
+      if(dest === shimIn && this !== arpGain && this !== postFxBus && this !== dlyOut && this !== shimOscBus){
+        return this;
+      }
+      return _origConn.apply(this, arguments);
+    };
+    try{ _prevArp(); } finally { AudioNode.prototype.connect = _origConn; }
+  };
+
+  document.getElementById("s-arp-vol").oninput = function(e){
+    var pct = Number(e.target.value), curve = Math.pow(pct / 100, 1.8);
+    document.getElementById("v-arp-vol").textContent = pct + "%";
+    if(arpGain && ctx) arpGain.gain.setTargetAtTime(curve, ctx.currentTime, 0.02);
+    restartArp();
+  };
+})();
