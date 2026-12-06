@@ -80,7 +80,7 @@ function initAudio(){
 
   shimIn = ctx.createGain(); shimPre = ctx.createDelay(1); shimPre.delayTime.value = 0.035;
   shimOut = ctx.createGain(); shimOut.gain.value = 0.35;
-  var hpClean = ctx.createBiquadFilter(); hpClean.type = "highpass"; hpClean.frequency.value = 60;
+  var hpClean = ctx.createBiquadFilter(); hpClean.type = "highpass"; hpClean.frequency.value = 85;
   shimIn.connect(hpClean); hpClean.connect(shimPre);
   var ap1 = ctx.createBiquadFilter(); ap1.type="allpass"; ap1.frequency.value=340;
   var ap2 = ctx.createBiquadFilter(); ap2.type="allpass"; ap2.frequency.value=980;

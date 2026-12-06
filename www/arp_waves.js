@@ -71,3 +71,27 @@ function applyArpWave(o1, o2, g2){
     try{ _prevArp(); } finally { AudioNode.prototype.connect = _origConn; }
   };
 })();
+
+(function(){
+  var _cleanArp = playArpNote;
+  playArpNote = function(){
+    var createdFilters = [];
+    var _origCreate = ctx ? ctx.createBiquadFilter.bind(ctx) : null;
+    if(_origCreate){
+      ctx.createBiquadFilter = function(){
+        var f = _origCreate();
+        createdFilters.push(f);
+        return f;
+      };
+    }
+    try{ _cleanArp(); } finally {
+      if(_origCreate) ctx.createBiquadFilter = _origCreate;
+      if(createdFilters.length){
+        var ttl = (arpAtk + arpDec + noteSec(arpIdx, arpDiv) + arpRel + 0.3) * 1000;
+        setTimeout(function(){
+          createdFilters.forEach(function(f){ try{ f.disconnect(); }catch(e){} });
+        }, ttl);
+      }
+    }
+  };
+})();
