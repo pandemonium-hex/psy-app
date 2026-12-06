@@ -39,8 +39,8 @@ function initAudio(){
   var AC = window.AudioContext || window.webkitAudioContext; ctx = new AC();
   analyser = ctx.createAnalyser(); analyser.fftSize = 1024;
   limiter = ctx.createDynamicsCompressor();
-  limiter.threshold.value = -2.0; limiter.knee.value = 3.0;
-  limiter.ratio.value = 20.0; limiter.attack.value = 0.002; limiter.release.value = 0.12;
+  limiter.threshold.value = -6.0; limiter.knee.value = 12.0;
+  limiter.ratio.value = 6.0; limiter.attack.value = 0.015; limiter.release.value = 0.18;
   limiter.connect(ctx.destination); limiter.connect(analyser);
 
   masterGain = ctx.createGain(); masterGain.gain.value = 0.8;
@@ -79,8 +79,8 @@ function initAudio(){
   dlyL.connect(dlyPanL); dlyR.connect(dlyPanR); dlyPanL.connect(dlyOut); dlyPanR.connect(dlyOut);
 
   shimIn = ctx.createGain(); shimPre = ctx.createDelay(1); shimPre.delayTime.value = 0.035;
-  shimOut = ctx.createGain(); shimOut.gain.value = 0.6;
-  var hpClean = ctx.createBiquadFilter(); hpClean.type = "highpass"; hpClean.frequency.value = 45;
+  shimOut = ctx.createGain(); shimOut.gain.value = 0.35;
+  var hpClean = ctx.createBiquadFilter(); hpClean.type = "highpass"; hpClean.frequency.value = 60;
   shimIn.connect(hpClean); hpClean.connect(shimPre);
   var ap1 = ctx.createBiquadFilter(); ap1.type="allpass"; ap1.frequency.value=340;
   var ap2 = ctx.createBiquadFilter(); ap2.type="allpass"; ap2.frequency.value=980;
@@ -88,8 +88,8 @@ function initAudio(){
   var baseT = [0.13, 0.21];
   for(var j=0;j<2;j++){
     var dl = ctx.createDelay(2); dl.delayTime.value = baseT[j];
-    var fb = ctx.createGain(); fb.gain.value = 0.65;
-    var lp = ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value = 2600;
+    var fb = ctx.createGain(); fb.gain.value = 0.58;
+    var lp = ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value = 2400;
     ap2.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(shimOut);
     shimDelays.push(dl); shimFbs.push(fb);
   }
@@ -144,12 +144,11 @@ function setDlyBypass(on){
 function setShimBypass(on){
   if(!ctx)return;
   if(on && !shimActive){
-    postFxBus.connect(shimIn); arpGain.connect(shimIn); shimOscBus.connect(shimIn);
-    if(dlyActive)dlyOut.connect(shimIn);
+    postFxBus.connect(shimIn); shimOscBus.connect(shimIn);
+    if(dlyActive) dlyOut.connect(shimIn);
     shimOut.connect(limiter); shimActive=true;
   }else if(!on && shimActive){
     try{postFxBus.disconnect(shimIn);}catch(e){}
-    try{arpGain.disconnect(shimIn);}catch(e){}
     try{shimOscBus.disconnect(shimIn);}catch(e){}
     try{if(dlyActive)dlyOut.disconnect(shimIn);}catch(e){}
     try{shimOut.disconnect();}catch(e){}
@@ -158,13 +157,13 @@ function setShimBypass(on){
 }
 function updRoom(){
   if(!ctx)return;
-  var k=roomPct/100, d=densPct/100, fb=(revFbPct/100)*(0.65+d*0.26);
+  var k=roomPct/100, d=densPct/100, fb=(revFbPct/100)*(0.6+d*0.24);
   var baseT=[0.13,0.21];
   for(var i=0;i<2;i++){
     shimDelays[i].delayTime.setTargetAtTime(baseT[i]*(0.4+k*1.6), ctx.currentTime, 0.03);
-    shimFbs[i].gain.setTargetAtTime(Math.min(0.91, fb), ctx.currentTime, 0.03);
+    shimFbs[i].gain.setTargetAtTime(Math.min(0.84, fb), ctx.currentTime, 0.03);
   }
-  shimAp.forEach(function(a){ a.Q.setTargetAtTime(0.7+d*2.5, ctx.currentTime, 0.03); });
+  shimAp.forEach(function(a){ a.Q.setTargetAtTime(0.7+d*2.2, ctx.currentTime, 0.03); });
 }
 function updDlyTime(){
   var sec=noteSec(dlyIdx,dlyDiv), tag=dlyDiv===1?"":(dlyDiv<1?" T":" D");
@@ -182,24 +181,19 @@ function genMotif(){
   }
   arpStep=0;
 }
-function stopGlide(){
-  if(gO1){try{gO1.stop();gO2.stop();}catch(e){} gO1=null; gO2=null; gActive=false;}
-}
+function stopGlide(){ if(gO1){try{gO1.stop();gO2.stop();}catch(e){} gO1=null; gO2=null; gActive=false;} }
 function restartArp(){
   if(arpTimer){clearInterval(arpTimer); arpTimer=null;}
   var sec=noteSec(arpIdx,arpDiv), tag=arpDiv===1?"":(arpDiv<1?" T":" D");
   document.getElementById("v-arp-rate").textContent = NOTES[arpIdx]+tag+" ("+(sec>=1?sec.toFixed(2)+" s":Math.round(sec*1000)+" ms")+")";
-  if(arpOn && isPlaying && Number(document.getElementById("s-arp-vol").value)>0){
-    playArpNote(); arpTimer=setInterval(playArpNote, sec*1000);
-  }else stopGlide();
+  if(arpOn && isPlaying && Number(document.getElementById("s-arp-vol").value)>0){ playArpNote(); arpTimer=setInterval(playArpNote, sec*1000); }
+  else stopGlide();
 }
 function playArpNote(){
   if(!ctx || !isPlaying || !arpOn || Number(document.getElementById("s-arp-vol").value)===0){ stopGlide(); return; }
   var sc=SCALES[arpScaleIdx].s, len=sc.length*arpOct, deg=0;
-  if(arpRep>=100){
-    if(!arpMotif.length)genMotif();
-    deg=arpMotif[arpStep%arpMotif.length]; arpStep++;
-  }else{
+  if(arpRep>=100){ if(!arpMotif.length)genMotif(); deg=arpMotif[arpStep%arpMotif.length]; arpStep++; }
+  else{
     if(Math.random()<0.16) deg=-1;
     else if(Math.random()*100<arpRep) deg=arpLastDeg;
     else{ var st=(Math.random()<0.75)?(Math.random()<0.5?1:-1):(Math.random()<0.5?2:-2); arpLastDeg=Math.max(0,Math.min(len-1,arpLastDeg+st)); deg=arpLastDeg; }
@@ -209,12 +203,12 @@ function playArpNote(){
   var root=137.04, fk=activeVoices.keys().next().value;
   if(fk && ALL_VOICES[fk]) root=ALL_VOICES[fk].hz;
   var semiOff=Math.floor(deg/sc.length)*12 + sc[deg%sc.length];
-  var f=calcHz(root)*Math.pow(2,semiOff/12), sf=f*Math.pow(2,revShift/12);
+  var f=calcHz(root)*Math.pow(2,semiOff/12);
   if(glideOn){
     if(!gActive){
       gO1=ctx.createOscillator(); gO2=ctx.createOscillator(); gGain=ctx.createGain(); gPan=ctx.createStereoPanner();
       gO1.type="sine"; gO2.type="triangle"; gO1.frequency.value=f; gO2.frequency.value=f*2;
-      var g2=ctx.createGain(); g2.gain.value=0.22; gGain.gain.value=0.0001;
+      var g2=ctx.createGain(); g2.gain.value=0.18; gGain.gain.value=0.0001;
       gO1.connect(gGain); gO2.connect(g2); g2.connect(gGain); gGain.connect(gPan); gPan.connect(arpGain);
       gO1.start(now); gO2.start(now); gActive=true;
     }else{
@@ -224,21 +218,20 @@ function playArpNote(){
     }
     gPan.pan.setTargetAtTime((Math.random()-0.5)*0.6, now, 0.05);
     gGain.gain.cancelScheduledValues(now); gGain.gain.setValueAtTime(Math.max(0.001,gGain.gain.value), now);
-    gGain.gain.linearRampToValueAtTime(0.28, now+arpAtk); gGain.gain.linearRampToValueAtTime(0.28*arpSus, now+arpAtk+arpDec);
+    gGain.gain.linearRampToValueAtTime(0.14, now+arpAtk); gGain.gain.linearRampToValueAtTime(0.14*arpSus, now+arpAtk+arpDec);
   }else{
     stopGlide();
-    var o1=ctx.createOscillator(), o2=ctx.createOscillator(), os=ctx.createOscillator();
-    var g=ctx.createGain(), gs=ctx.createGain(), p=ctx.createStereoPanner();
-    o1.type="sine"; o1.frequency.value=f; o2.type="triangle"; o2.frequency.value=f*2; os.type="sine"; os.frequency.value=sf;
-    var g2=ctx.createGain(); g2.gain.value=0.22; gs.gain.value=0.35; p.pan.value=(Math.random()-0.5)*0.7;
+    var o1=ctx.createOscillator(), o2=ctx.createOscillator(), g=ctx.createGain(), g2=ctx.createGain(), p=ctx.createStereoPanner();
+    o1.type="sine"; o1.frequency.value=f; o2.type="triangle"; o2.frequency.value=f*2;
+    g2.gain.value=0.18; p.pan.value=(Math.random()-0.5)*0.7;
     var hold=Math.max(0.02, stepSec*0.6);
-    g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(0.28, now+arpAtk);
-    g.gain.linearRampToValueAtTime(Math.max(0.001,0.28*arpSus), now+arpAtk+arpDec);
-    g.gain.setValueAtTime(Math.max(0.001,0.28*arpSus), now+arpAtk+arpDec+hold);
+    g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(0.14, now+arpAtk);
+    g.gain.linearRampToValueAtTime(Math.max(0.001,0.14*arpSus), now+arpAtk+arpDec);
+    g.gain.setValueAtTime(Math.max(0.001,0.14*arpSus), now+arpAtk+arpDec+hold);
     g.gain.exponentialRampToValueAtTime(0.0001, now+arpAtk+arpDec+hold+arpRel);
-    o1.connect(g); o2.connect(g2); g2.connect(g); os.connect(gs); gs.connect(g); g.connect(p); p.connect(arpGain);
+    o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(p); p.connect(arpGain);
     var endT=now+arpAtk+arpDec+hold+arpRel+0.05;
-    o1.start(now); o2.start(now); os.start(now); o1.stop(endT); o2.stop(endT); os.stop(endT);
+    o1.start(now); o2.start(now); o1.stop(endT); o2.stop(endT);
   }
 }
 function startVoiceNode(id){
@@ -247,8 +240,8 @@ function startVoiceNode(id){
   filt.type="lowpass"; filt.frequency.value = it.wave==="sawtooth"?1800:(it.wave==="square"?1500:20000);
   osc.type=it.wave; osc.frequency.value=calcHz(v.hz); shim.type="sine"; shim.frequency.value=calcShimHz(v.hz);
   var g=ctx.createGain(), sg=ctx.createGain(), panNode=ctx.createStereoPanner();
-  g.gain.value=0.0001; g.gain.setTargetAtTime(0.11*it.vol, ctx.currentTime, 0.08);
-  sg.gain.value=0.14*it.vol; panNode.pan.value=it.pan;
+  g.gain.value=0.0001; g.gain.setTargetAtTime(0.045*it.vol, ctx.currentTime, 0.08);
+  sg.gain.value=0.04*it.vol; panNode.pan.value=it.pan;
   osc.connect(filt); filt.connect(g); g.connect(panNode); panNode.connect(masterGain);
   shim.connect(sg); sg.connect(shimOscBus); osc.start(); shim.start();
   it.osc=osc; it.shim=shim; it.filt=filt; it.g=g; it.sg=sg; it.panNode=panNode;

@@ -120,3 +120,15 @@ input[type="range"]::-webkit-slider-thumb {
 .lang-btn { padding: 5px 14px; font-size: 0.76rem; border-radius: 999px; color: var(--lime-l); }
 body.eco * { box-shadow: none !important; transition: none !important; }
 body.eco .chrome-wing { display: none !important; }
+
+body {
+  background-color: #030504;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(163,230,53,0.08) 0%, transparent 65%),
+    radial-gradient(#020302 36%, transparent 38%),
+    radial-gradient(#020302 36%, transparent 38%),
+    linear-gradient(135deg, #0d120f 0%, #1c2420 50%, #090d0b 100%);
+  background-size: 100% 100%, 16px 16px, 16px 16px, 100% 100%;
+  background-position: 0 0, 0 0, 8px 8px, 0 0;
+}
+body.eco { background-image: none !important; background-color: #030504 !important; }

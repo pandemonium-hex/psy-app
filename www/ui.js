@@ -41,8 +41,8 @@ function setBVol(id, v){
   if(activeVoices.has(id)){
     var it = activeVoices.get(id); it.vol = val;
     if(it.g && ctx){
-      it.g.gain.setTargetAtTime(0.11*val, ctx.currentTime, 0.02);
-      it.sg.gain.setTargetAtTime(0.14*val, ctx.currentTime, 0.02);
+      it.g.gain.setTargetAtTime(0.045*val, ctx.currentTime, 0.02);
+      it.sg.gain.setTargetAtTime(0.04*val, ctx.currentTime, 0.02);
     }
   }
 }
@@ -236,7 +236,7 @@ document.getElementById("s-dly").oninput = function(e){ var v = Number(e.target.
 document.getElementById("s-dly-fb").oninput = function(e){ document.getElementById("v-dly-fb").textContent = e.target.value + "%"; if(ctx){ var fb = e.target.value/100; dlyFbL.gain.setTargetAtTime(fb,ctx.currentTime,0.02); dlyFbR.gain.setTargetAtTime(fb,ctx.currentTime,0.02); } };
 document.getElementById("s-dly-t").oninput = function(e){ dlyIdx = Number(e.target.value); updDlyTime(); };
 document.getElementById("dly-pp").onclick = function(e){ dlyPP = !dlyPP; e.target.textContent = (lang==="ru"?"Пинг-Понг: ":"Ping-Pong: ")+(dlyPP?(lang==="ru"?"Вкл":"On"):(lang==="ru"?"Выкл":"Off")); e.target.classList.toggle("on",dlyPP); updDlyTime(); };
-document.getElementById("s-rev").oninput = function(e){ var v = Number(e.target.value); document.getElementById("v-rev").textContent = v===0?"0% (Bypass)":v+"%"; if(ctx){ setShimBypass(v>0); shimOut.gain.setTargetAtTime((v/100)*0.95,ctx.currentTime,0.02); } };
+document.getElementById("s-rev").oninput = function(e){ var v = Number(e.target.value); document.getElementById("v-rev").textContent = v===0?"0% (Bypass)":v+"%"; if(ctx){ setShimBypass(v>0); shimOut.gain.setTargetAtTime((v/100)*0.55,ctx.currentTime,0.02); } };
 document.getElementById("s-room").oninput = function(e){ roomPct = Number(e.target.value); document.getElementById("v-room").textContent = roomPct + "%"; updRoom(); };
 document.getElementById("s-dens").oninput = function(e){ densPct = Number(e.target.value); document.getElementById("v-dens").textContent = densPct + "%"; updRoom(); };
 document.getElementById("s-rev-fb").oninput = function(e){ revFbPct = Number(e.target.value); document.getElementById("v-rev-fb").textContent = revFbPct + "%"; updRoom(); };
