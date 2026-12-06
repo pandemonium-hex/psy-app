@@ -41,3 +41,51 @@
     g.strokeStyle = "#ef4444"; g.lineWidth = 2.2; g.stroke();
   };
 })();
+
+(function(){
+  var _prevFinish = finishInitAudio;
+  finishInitAudio = function(){
+    _prevFinish();
+    if(ctx && lfoPanNode){
+      var limiter = ctx.createDynamicsCompressor();
+      limiter.threshold.value = -2.0;
+      limiter.knee.value = 3.0;
+      limiter.ratio.value = 20.0;
+      limiter.attack.value = 0.002;
+      limiter.release.value = 0.12;
+
+      var hpClean = ctx.createBiquadFilter();
+      hpClean.type = "highpass";
+      hpClean.frequency.value = 45;
+
+      try{ lfoPanNode.disconnect(); }catch(e){}
+      lfoPanNode.connect(limiter);
+      limiter.connect(ctx.destination);
+      limiter.connect(analyser);
+
+      if(shimPre){
+        try{ shimIn.disconnect(shimPre); }catch(e){}
+        shimIn.connect(hpClean);
+        hpClean.connect(shimPre);
+      }
+
+      var _prevShimByp = setShimBypass;
+      setShimBypass = function(on){
+        _prevShimByp(on);
+        if(shimActive){
+          try{ shimOut.disconnect(); }catch(e){}
+          shimOut.connect(limiter);
+        }
+      };
+    }
+  };
+
+  var _prevRoom = updRoom;
+  updRoom = function(){
+    _prevRoom();
+    if(ctx && shimAp){
+      var d = densPct / 100;
+      shimAp.forEach(function(a){ a.Q.setTargetAtTime(0.7 + d * 2.5, ctx.currentTime, 0.03); });
+    }
+  };
+})();
