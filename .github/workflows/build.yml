@@ -15,26 +15,38 @@ jobs:
       - run: npm install
       - run: npx cap add android
       - run: npx cap sync android
-      - name: Apply Alien Fruit Icon
+      - name: Apply Chill Alien Fruit Icon
         run: |
           pip install pillow
           python3 -c '
           from PIL import Image, ImageDraw
-          import glob, os
+          import glob
           bg = (163, 246, 0, 255)
-          img = Image.new("RGBA", (512, 512), bg)
+          s = 1024
+          img = Image.new("RGBA", (s, s), bg)
           d = ImageDraw.Draw(img)
-          d.polygon([(140,175),(85,150),(155,115),(185,145)], fill=(34,139,34,255), outline=(10,20,10,255), width=8)
-          d.polygon([(372,175),(427,150),(357,115),(327,145)], fill=(34,139,34,255), outline=(10,20,10,255), width=8)
-          d.polygon([(175,145),(165,75),(235,115),(256,65),(285,115),(345,80),(335,145)], fill=(34,139,34,255), outline=(10,20,10,255), width=9)
-          d.polygon([(256,445),(145,355),(115,245),(155,155),(256,140),(357,155),(397,245),(367,355)], fill=(163,246,0,255), outline=(10,20,10,255), width=12)
-          d.ellipse([155,165,205,205], fill=(255,255,255,220))
-          d.pieslice([145,235,235,345], 15, 225, fill=(10,15,10,255))
-          d.pieslice([277,235,367,345], -45, 165, fill=(10,15,10,255))
-          d.arc([232,375,280,400], 190, 350, fill=(10,15,10,255), width=8)
+          # Мягкие листья фрукта на макушке
+          d.ellipse([360, 135, 485, 310], fill=(34, 150, 45, 255), outline=(12, 24, 12, 255), width=18)
+          d.ellipse([539, 135, 664, 310], fill=(34, 150, 45, 255), outline=(12, 24, 12, 255), width=18)
+          d.ellipse([445, 100, 579, 300], fill=(46, 180, 56, 255), outline=(12, 24, 12, 255), width=18)
+          # Гладкая овально-каплевидная голова пришельца
+          d.ellipse([265, 245, 759, 740], fill=bg, outline=(12, 24, 12, 255), width=22)
+          d.chord([295, 430, 729, 860], 0, 180, fill=bg, outline=(12, 24, 12, 255), width=22)
+          d.ellipse([287, 267, 737, 718], fill=bg)
+          # Большие гладкие овальные глаза пришельца + блики
+          e1 = Image.new("RGBA", (220, 150), (0,0,0,0))
+          ImageDraw.Draw(e1).ellipse([10, 10, 210, 140], fill=(12, 24, 12, 255))
+          ImageDraw.Draw(e1).ellipse([45, 35, 95, 75], fill=(255, 255, 255, 230))
+          e1 = e1.rotate(-22, resample=Image.Resampling.BICUBIC, expand=True)
+          e2 = e1.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+          img.paste(e1, (285, 435), e1)
+          img.paste(e2, (520, 435), e2)
+          # Добрая спокойная улыбка вверх
+          d.arc([435, 675, 589, 770], 15, 165, fill=(12, 24, 12, 255), width=18)
+          out = img.resize((512, 512), Image.Resampling.LANCZOS)
           for p in glob.glob("android/app/src/main/res/mipmap-*/ic_launcher*.png"):
-              s = Image.open(p).size
-              img.resize(s, Image.Resampling.LANCZOS).save(p)
+              sz = Image.open(p).size
+              out.resize(sz, Image.Resampling.LANCZOS).save(p)
           for v in glob.glob("android/app/src/main/res/values*/ic_launcher_background.xml"):
               open(v,"w").write("<?xml version=\"1.0\" encoding=\"utf-8\"?><resources><color name=\"ic_launcher_background\">#A3F600</color></resources>")
           '
