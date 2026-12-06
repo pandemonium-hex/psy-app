@@ -1,4 +1,4 @@
-name: Build APK
+name: Build Alien Fruit APK
 on: [push]
 jobs:
   build:
@@ -15,8 +15,25 @@ jobs:
       - run: npm install
       - run: npx cap add android
       - run: npx cap sync android
+      - name: Generate Alien Fruit Icon
+        run: |
+          pip install pillow
+          python3 -c '
+          from PIL import Image, ImageDraw
+          import os, glob
+          img = Image.new("RGBA", (512, 512), (7, 17, 10, 255))
+          d = ImageDraw.Draw(img)
+          d.ellipse([48, 48, 464, 464], fill=(15, 36, 21, 255), outline=(34, 197, 94, 255), width=14)
+          d.ellipse([115, 115, 397, 397], fill=(22, 52, 30, 255), outline=(163, 230, 53, 255), width=10)
+          d.polygon([(256, 52), (288, 105), (224, 105)], fill=(163, 230, 53, 255))
+          pts = [(130,256),(175,210),(215,305),(256,185),(297,315),(337,215),(382,256)]
+          d.line(pts, fill=(239, 68, 68, 255), width=16, joint="curve")
+          for p in glob.glob("android/app/src/main/res/mipmap-*/ic_launcher*.png"):
+              s = Image.open(p).size
+              img.resize(s, Image.Resampling.LANCZOS).save(p)
+          '
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Quantum-Shimmer-APK
+          name: Alien-Fruit-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
