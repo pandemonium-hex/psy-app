@@ -232,11 +232,11 @@ document.getElementById("s-lofi").oninput = function(e){
 };
 document.getElementById("s-sr").oninput = function(e){ var t = e.target.value/100; lofiSrHz = Math.round(400+8600*t*t); document.getElementById("v-sr").textContent = lofiSrHz>=1000?(lofiSrHz/1000).toFixed(1)+" kHz":lofiSrHz+" Hz"; };
 document.getElementById("s-clip").oninput = function(e){ lofiClip = Number(e.target.value); document.getElementById("v-clip").textContent = lofiClip + "%"; if(lofiShape) lofiShape.curve = makeClipCurve(lofiClip); };
-document.getElementById("s-dly").oninput = function(e){ var v = Number(e.target.value); document.getElementById("v-dly").textContent = v===0?"0% (Bypass)":v+"%"; if(ctx){ setDlyBypass(v>0); dlyOut.gain.setTargetAtTime((v/100)*0.75,ctx.currentTime,0.02); } };
+document.getElementById("s-dly").oninput = function(e){ var v = Number(e.target.value); document.getElementById("v-dly").textContent = v===0?"0% (Bypass)":v+"%"; if(ctx){ setDlyBypass(v>0); dlyOut.gain.setTargetAtTime((v/100)*0.75,ctx.currentTime,0.035); } };
 document.getElementById("s-dly-fb").oninput = function(e){ document.getElementById("v-dly-fb").textContent = e.target.value + "%"; if(ctx){ var fb = e.target.value/100; dlyFbL.gain.setTargetAtTime(fb,ctx.currentTime,0.02); dlyFbR.gain.setTargetAtTime(fb,ctx.currentTime,0.02); } };
 document.getElementById("s-dly-t").oninput = function(e){ dlyIdx = Number(e.target.value); updDlyTime(); };
 document.getElementById("dly-pp").onclick = function(e){ dlyPP = !dlyPP; e.target.textContent = (lang==="ru"?"Пинг-Понг: ":"Ping-Pong: ")+(dlyPP?(lang==="ru"?"Вкл":"On"):(lang==="ru"?"Выкл":"Off")); e.target.classList.toggle("on",dlyPP); updDlyTime(); };
-document.getElementById("s-rev").oninput = function(e){ var v = Number(e.target.value); document.getElementById("v-rev").textContent = v===0?"0% (Bypass)":v+"%"; if(ctx){ setShimBypass(v>0); shimOut.gain.setTargetAtTime((v/100)*0.55,ctx.currentTime,0.02); } };
+document.getElementById("s-rev").oninput = function(e){ var v = Number(e.target.value); document.getElementById("v-rev").textContent = v===0?"0% (Bypass)":v+"%"; if(ctx){ setShimBypass(v>0); shimOut.gain.setTargetAtTime((v/100)*0.55,ctx.currentTime,0.035); } };
 document.getElementById("s-room").oninput = function(e){ roomPct = Number(e.target.value); document.getElementById("v-room").textContent = roomPct + "%"; updRoom(); };
 document.getElementById("s-dens").oninput = function(e){ densPct = Number(e.target.value); document.getElementById("v-dens").textContent = densPct + "%"; updRoom(); };
 document.getElementById("s-rev-fb").oninput = function(e){ revFbPct = Number(e.target.value); document.getElementById("v-rev-fb").textContent = revFbPct + "%"; updRoom(); };
