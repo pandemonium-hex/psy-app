@@ -1,1024 +1,137 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Alien Fruit</title>
-  <style>
-    :root{--bg:#060c08;--card:#0c1710;--panel:#09120c;--bdr:#1b3824;--txt:#f0fdf4;--mut:#86efac;--grn:#22c55e;--lime:#a3e635;--lime-l:#bef264;--lime-s:rgba(163,230,53,0.16);}
-    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-    body{font-family:sans-serif;background:var(--bg);color:var(--txt);padding:10px;display:flex;justify-content:center;min-height:100vh;}
-    .app{width:100%;max-width:780px;min-height:calc(100vh - 20px);display:flex;flex-direction:column;gap:10px;}
-    .acc{background:var(--card);border:1px solid var(--bdr);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;}
-    .acc.grow{flex:1;min-height:220px;}
-    .acc-head{padding:13px 16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none;}
-    .acc-title{font-size:0.98rem;font-weight:700;color:var(--lime-l);display:flex;align-items:center;gap:8px;}
-    .acc-sub{font-size:0.78rem;color:var(--mut);font-weight:400;}
-    .acc-arrow{color:var(--grn);font-size:0.9rem;font-weight:700;}
-    .acc.closed .acc-body{display:none;}
-    .acc.closed .acc-arrow{transform:rotate(-90deg);}
-    .acc-body{padding:0 16px 16px 16px;display:flex;flex-direction:column;gap:12px;flex:1;}
-    .wave-wrap{position:relative;flex:1;min-height:105px;border-radius:12px;overflow:hidden;border:1px solid rgba(239,68,68,0.28);background:linear-gradient(180deg,#090507 0%,#16080d 100%);}
-    canvas#scope{position:absolute;inset:0;width:100%;height:100%;display:block;}
-    .play-pill{background:var(--lime);color:#061008;border:none;border-radius:999px;padding:7px 18px;font-size:0.86rem;font-weight:700;cursor:pointer;box-shadow:0 0 14px rgba(163,230,53,0.4);}
-    .play-pill.playing{background:var(--lime-s);border:1px solid var(--lime);color:var(--lime-l);box-shadow:none;}
-    select,input[type="text"],button{background:var(--panel);color:var(--txt);border:1px solid var(--bdr);border-radius:10px;padding:9px 11px;font-size:0.86rem;outline:none;}
-    select{width:100%;cursor:pointer;}
-    button{cursor:pointer;font-weight:600;transition:background 0.15s,color 0.15s;}
-    button.accent{background:var(--lime);border-color:var(--lime);color:#061008;font-weight:700;}
-    button.soft{background:rgba(34,197,94,0.12);border-color:rgba(163,230,53,0.45);color:var(--lime-l);}
-    .row{display:flex;gap:7px;flex-wrap:wrap;align-items:center;}
-    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:8px;}
-    .bubble{background:var(--panel);border:1px solid var(--bdr);border-radius:13px;padding:10px 11px;cursor:pointer;display:flex;flex-direction:column;gap:6px;position:relative;}
-    .bubble.active{background:var(--lime-s);border-color:var(--lime);box-shadow:0 0 14px rgba(163,230,53,0.22);}
-    .b-hz{font-size:1rem;font-weight:700;color:var(--lime-l);}
-    .b-name{font-size:0.78rem;color:var(--txt);}
-    .b-del{position:absolute;top:6px;right:9px;color:var(--lime-l);font-weight:bold;font-size:0.9rem;padding:2px 5px;}
-    .b-ctrl{display:flex;flex-direction:column;gap:5px;margin-top:2px;padding-top:5px;border-top:1px solid rgba(34,197,94,0.18);}
-    .b-sl{display:flex;align-items:center;gap:5px;font-size:0.68rem;color:var(--mut);}
-    .b-waves{display:flex;gap:3px;}
-    .w-btn{flex:1;padding:3px 2px;font-size:0.68rem;border-radius:6px;text-align:center;}
-    .ctrl-group{background:var(--panel);border:1px solid var(--bdr);border-radius:13px;padding:12px;display:flex;flex-direction:column;gap:8px;}
-    .ctrl-top{display:flex;justify-content:space-between;align-items:center;font-size:0.84rem;}
-    .ctrl-val{color:var(--lime-l);font-weight:700;cursor:pointer;}
-    input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:6px;background:#142b1c;border-radius:4px;outline:none;cursor:pointer;}
-    input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:17px;height:17px;border-radius:50%;background:var(--grn);border:2px solid var(--lime-l);box-shadow:0 0 8px rgba(34,197,94,0.6);}
-    .step-row{display:flex;align-items:center;gap:8px;}
-    .step-btn{width:38px;height:34px;font-size:1.1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--lime-l);}
-    .chips{display:flex;flex-wrap:wrap;gap:5px;}
-    .chip{padding:5px 8px;font-size:0.74rem;border-radius:8px;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);color:var(--txt);}
-    .chip.on{background:var(--lime);color:#061008;border-color:var(--lime);font-weight:700;}
-    .lang-bar{display:flex;justify-content:center;padding:4px 0;}
-    .lang-btn{padding:5px 14px;font-size:0.76rem;border-radius:999px;background:var(--card);border:1px solid var(--bdr);color:var(--lime-l);}
-body.eco *{box-shadow:none!important;transition:none!important;}
-  body.eco *{box-shadow:none!important;transition:none!important;}body.eco *{box-shadow:none!important;transition:none!important;}body.eco *{box-shadow:none!important;transition:none!important;}body.eco *{box-shadow:none!important;transition:none!important;}</style>
+  <title>Alien Fruit Y2K</title>
+  <link rel="stylesheet" href="y2k.css" />
 </head>
 <body>
 <div class="app">
   <div class="acc grow" id="sec-wave">
     <div class="acc-head" onclick="toggleAcc('sec-wave')">
-      <div class="acc-title"><span data-i18n="wave">Волна</span> <span class="acc-sub" id="wave-status">Музыка сфер 1 · 4 гол.</span></div>
+      <div class="acc-title"><span data-i18n="wave">Wave</span> <span class="acc-sub" id="wave-status">137.04 Hz · 4 vox</span></div>
       <div class="row" onclick="event.stopPropagation()">
-        <button class="play-pill" id="play-toggle">▶ Слушать</button>
+        <button class="play-pill" id="play-toggle">▶ Listen</button>
         <span class="acc-arrow" onclick="toggleAcc('sec-wave')">v</span>
       </div>
     </div>
     <div class="acc-body">
-      <div class="wave-wrap"><canvas id="scope"></canvas></div>
+      <div class="wave-wrap">
+        <svg class="chrome-wing left" viewBox="0 0 120 60"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f8fafc"/><stop offset="50%" stop-color="#64748b"/><stop offset="100%" stop-color="#e2e8f0"/></linearGradient></defs><path d="M4,4 Q48,8 112,2 Q64,18 36,16 Q56,28 84,32 Q36,34 16,28 Q22,42 42,54 Q10,40 4,4 Z" fill="url(#cg)"/><polygon points="94,14 97,22 105,25 97,28 94,36 91,28 83,25 91,22" fill="#d9f99d"/></svg>
+        <svg class="chrome-wing right" viewBox="0 0 120 60"><path d="M4,4 Q48,8 112,2 Q64,18 36,16 Q56,28 84,32 Q36,34 16,28 Q22,42 42,54 Q10,40 4,4 Z" fill="url(#cg)"/><polygon points="94,14 97,22 105,25 97,28 94,36 91,28 83,25 91,22" fill="#d9f99d"/></svg>
+        <canvas id="scope"></canvas>
+      </div>
     </div>
   </div>
   <div class="acc closed" id="sec-osc">
     <div class="acc-head" onclick="toggleAcc('sec-osc')">
-      <div class="acc-title"><span data-i18n="osc">Осцилляторы</span> <span class="acc-sub" data-i18n="oscSub">Миксы и спектры</span></div>
+      <div class="acc-title"><span data-i18n="osc">Oscillators</span> <span class="acc-sub" data-i18n="oscSub">Mixes & Spectra</span></div>
       <span class="acc-arrow">v</span>
     </div>
     <div class="acc-body">
       <select id="unified-select"></select>
       <div class="row">
-        <button class="soft" id="btn-all-tab" style="display:none;" data-i18n="addAll">+ Вся вкладка</button>
-        <button class="soft" id="btn-clear" data-i18n="clear">Очистить всё</button>
-        <input type="text" id="mix-name" placeholder="Имя микса..." style="flex:1;min-width:120px;" />
-        <button class="accent" id="btn-save-mix" data-i18n="save">Сохранить</button>
+        <button class="soft" id="btn-all-tab" style="display:none;" data-i18n="addAll">+ Add Tab</button>
+        <button class="soft" id="btn-clear" data-i18n="clear">Clear All</button>
+        <input type="text" id="mix-name" placeholder="Mix name..." style="flex:1;min-width:120px;" />
+        <button class="accent" id="btn-save-mix" data-i18n="save">Save</button>
       </div>
       <div class="grid" id="bubbles-grid"></div>
       <div class="row">
-        <input type="text" id="custom-hz" placeholder="Частота (Гц), напр. 67" style="flex:1;min-width:140px;" />
-        <input type="text" id="custom-name" placeholder="Название" style="flex:1;min-width:120px;" />
-        <button class="accent" id="btn-add-custom" data-i18n="add">+ Добавить</button>
+        <input type="text" id="custom-hz" placeholder="Freq (Hz), e.g. 67" style="flex:1;min-width:140px;" />
+        <input type="text" id="custom-name" placeholder="Name" style="flex:1;min-width:120px;" />
+        <button class="accent" id="btn-add-custom" data-i18n="add">+ Add</button>
       </div>
     </div>
   </div>
   <div class="acc closed" id="sec-mix">
     <div class="acc-head" onclick="toggleAcc('sec-mix')">
-      <div class="acc-title"><span data-i18n="mixer">Микшер</span> <span class="acc-sub" id="mix-count">4 активных</span></div>
+      <div class="acc-title"><span data-i18n="mixer">Mixer</span> <span class="acc-sub" id="mix-count">4 active</span></div>
       <span class="acc-arrow">v</span>
     </div>
     <div class="acc-body">
+      <div class="ctrl-group"><div class="ctrl-top"><span data-i18n="freqs">Frequencies</span><span class="ctrl-val" id="v-freq">80%</span></div><input type="range" id="s-freq" min="0" max="100" value="80" /></div>
       <div class="ctrl-group">
-        <div class="ctrl-top"><span data-i18n="freqs">Частоты</span><span class="ctrl-val" id="v-freq">80%</span></div>
-        <input type="range" id="s-freq" min="0" max="100" value="80" />
-      </div>
-      <div class="ctrl-group">
-        <div class="ctrl-top"><span data-i18n="arp">Арпеджиатор</span><button class="chip" id="arp-toggle">Выкл</button></div>
-        <div class="ctrl-top"><span data-i18n="arpMix">Громкость микса</span><span class="ctrl-val" id="v-arp-vol">70%</span></div>
+        <div class="ctrl-top"><span data-i18n="arp">Arpeggiator</span><button class="chip" id="arp-toggle">Off</button></div>
+        <div class="ctrl-top"><span data-i18n="arpMix">Arp Mix Level</span><span class="ctrl-val" id="v-arp-vol">70%</span></div>
         <input type="range" id="s-arp-vol" min="0" max="100" value="70" />
         <select id="arp-scale"></select>
-        <div class="ctrl-top"><span data-i18n="arpRate">Скорость (ноты)</span><span class="ctrl-val" id="v-arp-rate">1/8 (250 мс)</span></div>
+        <div class="ctrl-top"><span data-i18n="arpRate">Rate (Notes)</span><span class="ctrl-val" id="v-arp-rate">1/8 (250 ms)</span></div>
         <input type="range" id="s-arp-rate" min="0" max="17" value="12" />
         <div class="chips" id="arp-div-chips"></div>
-        <div class="row" style="justify-content:space-between;">
-          <div class="chips" id="arp-oct-chips"></div>
-          <button class="soft" id="arp-new-motif" style="padding:5px 10px;font-size:0.75rem;" data-i18n="newMotif">Новый мотив</button>
-        </div>
-        <div class="ctrl-top"><span data-i18n="arpRep">Повторы (100% = луп)</span><span class="ctrl-val" id="v-arp-rep">35%</span></div>
+        <div class="row" style="justify-content:space-between;"><div class="chips" id="arp-oct-chips"></div><button class="soft" id="arp-new-motif" style="padding:5px 10px;font-size:0.75rem;" data-i18n="newMotif">New Motif</button></div>
+        <div class="ctrl-top"><span data-i18n="arpRep">Repeats (100% = Loop)</span><span class="ctrl-val" id="v-arp-rep">35%</span></div>
         <input type="range" id="s-arp-rep" min="0" max="100" value="35" />
-        <div class="ctrl-top"><span data-i18n="glide">Питч Глайд (бенд)</span><button class="chip" id="glide-toggle">Выкл</button></div>
-        <div class="ctrl-top"><span data-i18n="glideT">Время глайда</span><span class="ctrl-val" id="v-glide">120 мс</span></div>
+        <div class="ctrl-top"><span data-i18n="glide">Pitch Glide (Bend)</span><button class="chip" id="glide-toggle">Off</button></div>
+        <div class="ctrl-top"><span data-i18n="glideT">Glide Time</span><span class="ctrl-val" id="v-glide">120 ms</span></div>
         <input type="range" id="s-glide" min="10" max="500" value="120" />
-        <div class="ctrl-top"><span data-i18n="atk">Атака (Attack)</span><span class="ctrl-val" id="v-atk">30 мс</span></div>
+        <div class="ctrl-top"><span data-i18n="atk">Attack</span><span class="ctrl-val" id="v-atk">30 ms</span></div>
         <input type="range" id="s-atk" min="0" max="1000" value="206" />
-        <div class="ctrl-top"><span data-i18n="dec">Спад (Decay)</span><span class="ctrl-val" id="v-dec">180 мс</span></div>
+        <div class="ctrl-top"><span data-i18n="dec">Decay</span><span class="ctrl-val" id="v-dec">180 ms</span></div>
         <input type="range" id="s-dec" min="0" max="1000" value="453" />
-        <div class="ctrl-top"><span data-i18n="sus">Удержание (Sustain)</span><span class="ctrl-val" id="v-sus">55%</span></div>
+        <div class="ctrl-top"><span data-i18n="sus">Sustain</span><span class="ctrl-val" id="v-sus">55%</span></div>
         <input type="range" id="s-sus" min="0" max="100" value="55" />
-        <div class="ctrl-top"><span data-i18n="rel">Затухание (Release)</span><span class="ctrl-val" id="v-rel">450 мс</span></div>
+        <div class="ctrl-top"><span data-i18n="rel">Release</span><span class="ctrl-val" id="v-rel">450 ms</span></div>
         <input type="range" id="s-rel" min="0" max="1000" value="462" />
       </div>
       <div class="ctrl-group">
-        <div class="ctrl-top"><span data-i18n="flt">Фильтр (перед эффектами)</span><span class="ctrl-val" id="v-flt-st">Байпас</span></div>
-        <div class="ctrl-top"><span data-i18n="hp">Низ (срез)</span><span class="ctrl-val" id="v-fhp">20 Гц</span></div>
-        <input type="range" id="s-fhp" min="0" max="100" value="0" />
-        <div class="ctrl-top"><span data-i18n="lp">Верх (срез)</span><span class="ctrl-val" id="v-flp">20000 Гц</span></div>
-        <input type="range" id="s-flp" min="0" max="100" value="100" />
-        <div class="ctrl-top"><span data-i18n="res">Резонанс</span><span class="ctrl-val" id="v-fres">0%</span></div>
-        <input type="range" id="s-fres" min="0" max="100" value="0" />
+        <div class="ctrl-top"><span data-i18n="flt">Filter (Pre-FX)</span><span class="ctrl-val" id="v-flt-st">Bypass</span></div>
+        <div class="ctrl-top"><span data-i18n="hp">Low Cut (HP)</span><span class="ctrl-val" id="v-fhp">20 Hz</span></div><input type="range" id="s-fhp" min="0" max="100" value="0" />
+        <div class="ctrl-top"><span data-i18n="lp">High Cut (LP)</span><span class="ctrl-val" id="v-flp">20000 Hz</span></div><input type="range" id="s-flp" min="0" max="100" value="100" />
+        <div class="ctrl-top"><span data-i18n="res">Resonance</span><span class="ctrl-val" id="v-fres">0%</span></div><input type="range" id="s-fres" min="0" max="100" value="0" />
       </div>
       <div class="ctrl-group">
-        <div class="ctrl-top"><span>Lo-Fi</span><span class="ctrl-val" id="v-lofi">0% (Байпас)</span></div>
-        <input type="range" id="s-lofi" min="0" max="100" value="0" />
-        <div class="ctrl-top"><span>Sample Rate</span><span class="ctrl-val" id="v-sr">9.0 кГц</span></div>
-        <input type="range" id="s-sr" min="0" max="100" value="100" />
-        <div class="ctrl-top"><span data-i18n="clip">Клиппинг</span><span class="ctrl-val" id="v-clip">0%</span></div>
-        <input type="range" id="s-clip" min="0" max="100" value="0" />
+        <div class="ctrl-top"><span>Lo-Fi</span><span class="ctrl-val" id="v-lofi">0% (Bypass)</span></div><input type="range" id="s-lofi" min="0" max="100" value="0" />
+        <div class="ctrl-top"><span>Sample Rate</span><span class="ctrl-val" id="v-sr">9.0 kHz</span></div><input type="range" id="s-sr" min="0" max="100" value="100" />
+        <div class="ctrl-top"><span data-i18n="clip">Clipping</span><span class="ctrl-val" id="v-clip">0%</span></div><input type="range" id="s-clip" min="0" max="100" value="0" />
       </div>
       <div class="ctrl-group">
-        <div class="ctrl-top"><span data-i18n="dly">Дилей</span><span class="ctrl-val" id="v-dly">0% (Байпас)</span></div>
-        <input type="range" id="s-dly" min="0" max="100" value="0" />
-        <div class="ctrl-top"><span data-i18n="dlyFb">Фидбек</span><span class="ctrl-val" id="v-dly-fb">40%</span></div>
-        <input type="range" id="s-dly-fb" min="0" max="90" value="40" />
-        <div class="ctrl-top"><span data-i18n="dlyTime">Время (ноты)</span><span class="ctrl-val" id="v-dly-t">1/4 (500 мс)</span></div>
-        <input type="range" id="s-dly-t" min="0" max="17" value="8" />
-        <div class="row" style="justify-content:space-between;">
-          <div class="chips" id="dly-div-chips"></div>
-          <button class="chip" id="dly-pp">Пинг-Понг: Выкл</button>
-        </div>
+        <div class="ctrl-top"><span data-i18n="dly">Delay</span><span class="ctrl-val" id="v-dly">0% (Bypass)</span></div><input type="range" id="s-dly" min="0" max="100" value="0" />
+        <div class="ctrl-top"><span data-i18n="dlyFb">Feedback</span><span class="ctrl-val" id="v-dly-fb">40%</span></div><input type="range" id="s-dly-fb" min="0" max="90" value="40" />
+        <div class="ctrl-top"><span data-i18n="dlyTime">Time (Notes)</span><span class="ctrl-val" id="v-dly-t">1/4 (500 ms)</span></div><input type="range" id="s-dly-t" min="0" max="17" value="8" />
+        <div class="row" style="justify-content:space-between;"><div class="chips" id="dly-div-chips"></div><button class="chip" id="dly-pp">Ping-Pong: Off</button></div>
       </div>
       <div class="ctrl-group">
-        <div class="ctrl-top"><span data-i18n="rev">Реверберация</span><span class="ctrl-val" id="v-rev">65%</span></div>
-        <input type="range" id="s-rev" min="0" max="100" value="65" />
-        <div class="ctrl-top"><span data-i18n="room">Размер комнаты</span><span class="ctrl-val" id="v-room">60%</span></div>
-        <input type="range" id="s-room" min="10" max="100" value="60" />
-        <div class="ctrl-top"><span data-i18n="dens">Плотность (Density)</span><span class="ctrl-val" id="v-dens">75%</span></div>
-        <input type="range" id="s-dens" min="0" max="100" value="75" />
-        <div class="ctrl-top"><span data-i18n="dlyFb">Фидбек</span><span class="ctrl-val" id="v-rev-fb">65%</span></div>
-        <input type="range" id="s-rev-fb" min="0" max="95" value="65" />
-        <div class="ctrl-top"><span data-i18n="preDly">Предзадержка (Pre-Delay)</span><span class="ctrl-val" id="v-rev-pre">35 мс</span></div>
-        <input type="range" id="s-rev-pre" min="0" max="250" value="35" />
-        <div class="ctrl-top"><span data-i18n="revShift">Сдвиг отражений (тап = +12)</span><span class="ctrl-val" id="v-rev-shift" onclick="setRevShift(12)">+12 пт</span></div>
-        <div class="step-row">
-          <button class="step-btn" onclick="stepRev(-1)">−</button>
-          <input type="range" id="s-rev-shift" min="-12" max="24" value="12" />
-          <button class="step-btn" onclick="stepRev(1)">+</button>
-        </div>
+        <div class="ctrl-top"><span data-i18n="rev">Reverb</span><span class="ctrl-val" id="v-rev">65%</span></div><input type="range" id="s-rev" min="0" max="100" value="65" />
+        <div class="ctrl-top"><span data-i18n="room">Room Size</span><span class="ctrl-val" id="v-room">60%</span></div><input type="range" id="s-room" min="10" max="100" value="60" />
+        <div class="ctrl-top"><span data-i18n="dens">Density</span><span class="ctrl-val" id="v-dens">75%</span></div><input type="range" id="s-dens" min="0" max="100" value="75" />
+        <div class="ctrl-top"><span data-i18n="dlyFb">Feedback</span><span class="ctrl-val" id="v-rev-fb">65%</span></div><input type="range" id="s-rev-fb" min="0" max="95" value="65" />
+        <div class="ctrl-top"><span data-i18n="preDly">Pre-Delay</span><span class="ctrl-val" id="v-rev-pre">35 ms</span></div><input type="range" id="s-rev-pre" min="0" max="250" value="35" />
+        <div class="ctrl-top"><span data-i18n="revShift">Reflection Shift (tap = +12)</span><span class="ctrl-val" id="v-rev-shift" onclick="setRevShift(12)">+12 st</span></div>
+        <div class="step-row"><button class="step-btn" onclick="stepRev(-1)">−</button><input type="range" id="s-rev-shift" min="-12" max="24" value="12" /><button class="step-btn" onclick="stepRev(1)">+</button></div>
       </div>
       <div class="ctrl-group">
-        <div class="ctrl-top"><span data-i18n="noise">Шум</span><span class="ctrl-val" id="v-noise">0%</span></div>
-        <input type="range" id="s-noise" min="0" max="100" value="0" />
-        <div class="row"><button class="chip" id="n-lfo-pan">LFO Панорама</button><button class="chip" id="n-lfo-amp">LFO Громкость</button></div>
-        <div class="ctrl-top"><span data-i18n="hp">Низ (срез)</span><span class="ctrl-val" id="v-hp">20 Гц</span></div>
-        <input type="range" id="s-hp" min="0" max="100" value="0" />
-        <div class="ctrl-top"><span data-i18n="lp">Верх (срез)</span><span class="ctrl-val" id="v-lp">1200 Гц</span></div>
-        <input type="range" id="s-lp" min="0" max="100" value="55" />
+        <div class="ctrl-top"><span data-i18n="noise">Noise</span><span class="ctrl-val" id="v-noise">0%</span></div><input type="range" id="s-noise" min="0" max="100" value="0" />
+        <div class="row"><button class="chip" id="n-lfo-pan">LFO Pan</button><button class="chip" id="n-lfo-amp">LFO Amp</button></div>
+        <div class="ctrl-top"><span data-i18n="hp">Low Cut (HP)</span><span class="ctrl-val" id="v-hp">20 Hz</span></div><input type="range" id="s-hp" min="0" max="100" value="0" />
+        <div class="ctrl-top"><span data-i18n="lp">High Cut (LP)</span><span class="ctrl-val" id="v-lp">1200 Hz</span></div><input type="range" id="s-lp" min="0" max="100" value="55" />
       </div>
       <div class="ctrl-group">
-        <div class="ctrl-top"><span data-i18n="lfoPan">Качание (LFO панорамы)</span><span class="ctrl-val" id="v-lfo-pan">0.25 Гц · 0%</span></div>
-        <input type="range" id="s-lfo-pan-hz" min="0.05" max="40" step="0.05" value="0.25" />
-        <input type="range" id="s-lfo-pan-d" min="0" max="100" value="0" />
-        <div class="row"><button class="chip on" id="pan-m-sin">Синус</button><button class="chip" id="pan-m-rnd">Рандом Square</button></div>
+        <div class="ctrl-top"><span data-i18n="lfoPan">Pan Sway (LFO)</span><span class="ctrl-val" id="v-lfo-pan">0.25 Hz · 0%</span></div>
+        <input type="range" id="s-lfo-pan-hz" min="0.05" max="40" step="0.05" value="0.25" /><input type="range" id="s-lfo-pan-d" min="0" max="100" value="0" />
+        <div class="row"><button class="chip on" id="pan-m-sin">Sine</button><button class="chip" id="pan-m-rnd">Random Square</button></div>
         <div class="chips" id="chips-lfo-pan"></div>
       </div>
       <div class="ctrl-group">
-        <div class="ctrl-top"><span data-i18n="lfoAmp">Дыхание (LFO громкости)</span><span class="ctrl-val" id="v-lfo-amp">0.50 Гц · 0%</span></div>
-        <input type="range" id="s-lfo-amp-hz" min="0.05" max="40" step="0.05" value="0.50" />
-        <input type="range" id="s-lfo-amp-d" min="0" max="100" value="0" />
-        <div class="row"><button class="chip on" id="amp-m-sin">Синус</button><button class="chip" id="amp-m-rnd">Рандом Square</button></div>
+        <div class="ctrl-top"><span data-i18n="lfoAmp">Amp Breath (LFO)</span><span class="ctrl-val" id="v-lfo-amp">0.50 Hz · 0%</span></div>
+        <input type="range" id="s-lfo-amp-hz" min="0.05" max="40" step="0.05" value="0.50" /><input type="range" id="s-lfo-amp-d" min="0" max="100" value="0" />
+        <div class="row"><button class="chip on" id="amp-m-sin">Sine</button><button class="chip" id="amp-m-rnd">Random Square</button></div>
         <div class="chips" id="chips-lfo-amp"></div>
       </div>
     </div>
   </div>
   <div class="acc closed" id="sec-shift">
-    <div class="acc-head" onclick="toggleAcc('sec-shift')">
-      <div class="acc-title"><span data-i18n="shift">Смещение</span> <span class="acc-sub" id="shift-sub">0 пт</span></div>
-      <span class="acc-arrow">v</span>
-    </div>
+    <div class="acc-head" onclick="toggleAcc('sec-shift')"><div class="acc-title"><span data-i18n="shift">Shift</span> <span class="acc-sub" id="shift-sub">0 st</span></div><span class="acc-arrow">v</span></div>
     <div class="acc-body">
       <div class="ctrl-group">
-        <div class="ctrl-top"><span data-i18n="trans">Транспозиция аккорда (тап = 0)</span><span class="ctrl-val" id="v-semi" onclick="setSemi(0)">0 пт</span></div>
-        <div class="step-row">
-          <button class="step-btn" onclick="stepSemi(-1)">−</button>
-          <input type="range" id="s-semi" min="-12" max="12" value="0" />
-          <button class="step-btn" onclick="stepSemi(1)">+</button>
-        </div>
+        <div class="ctrl-top"><span data-i18n="trans">Chord Transpose (tap = 0)</span><span class="ctrl-val" id="v-semi" onclick="setSemi(0)">0 st</span></div>
+        <div class="step-row"><button class="step-btn" onclick="stepSemi(-1)">−</button><input type="range" id="s-semi" min="-12" max="12" value="0" /><button class="step-btn" onclick="stepSemi(1)">+</button></div>
       </div>
     </div>
   </div>
-<div class="lang-bar"><button class="lang-btn" id="lang-toggle">EN | RU</button> <button class="lang-btn" id="eco-toggle">⚡ ECO</button></div>
+  <div class="lang-bar"><button class="lang-btn" id="lang-toggle">EN | RU</button> <button class="lang-btn" id="eco-toggle">⚡ ECO</button></div>
 </div>
-<script>
-window.onerror = function(m, u, l) {
-  alert("JS Error: " + m + " (line " + l + ")");
-};
-var SPECTRA = {
-  "Первичный космос (137.04 Гц)": [
-    {id:"pc_1",name:"1 · Прима ✨",hz:137.04},
-    {id:"pc_2",name:"2 · Секунда ✨",hz:154.17},
-    {id:"pc_3",name:"3 · Б. терция ✨",hz:171.30},
-    {id:"pc_4",name:"4 · Кварта ✨",hz:182.71},
-    {id:"pc_5",name:"5 · Квинта ✨",hz:205.55},
-    {id:"pc_6",name:"6 · Б. секста ✨",hz:228.39},
-    {id:"pc_7",name:"7 · Б. септима ✨",hz:256.94},
-    {id:"pc_8",name:"8 · Октава ✨",hz:274.07}
-  ],
-  "Чистый строй 108 Гц": [
-    {id:"ai_0",name:"Субоктава ✨",hz:54},
-    {id:"ai_1",name:"Тоника ✨",hz:108},
-    {id:"ai_3",name:"Б. терция ✨",hz:135},
-    {id:"ai_5",name:"Квинта ✨",hz:162},
-    {id:"ai_7",name:"Б. септима ✨",hz:202.5},
-    {id:"ai_8",name:"Октава ✨",hz:216},
-    {id:"ai_9",name:"Б. нона ✨",hz:243}
-  ],
-  "Аккорд C♯sus2/add9/11": [
-    {id:"tr_0",name:"Суб-ось ✨",hz:68.52},
-    {id:"tr_1",name:"Тоника C♯3 ✨",hz:137.04},
-    {id:"tr_2",name:"Секунда sus2 ✨",hz:154.17},
-    {id:"tr_5",name:"Квинта G♯3 ✨",hz:205.55},
-    {id:"tr_8",name:"Октава C♯4 ✨",hz:274.07},
-    {id:"tr_9",name:"Нона add9 ✨",hz:308.33},
-    {id:"tr_11",name:"Ундецима ✨",hz:365.43},
-    {id:"tr_12",name:"Корона G♯4 ✨",hz:411.11}
-  ]
-};
-SPECTRA["Двоичный строй 128 Гц"] = [
-  {id:"ei_0",name:"Суб-ось 2^6 ✨",hz:64},
-  {id:"ei_1",name:"Тоника 2^7 ✨",hz:128},
-  {id:"ei_2",name:"Секунда ✨",hz:144},
-  {id:"ei_3m",name:"М. терция ✨",hz:153.6},
-  {id:"ei_3",name:"Б. терция ✨",hz:160},
-  {id:"ei_4",name:"Кварта ✨",hz:170.67},
-  {id:"ei_5",name:"Квинта ✨",hz:192},
-  {id:"ei_6",name:"Б. секста ✨",hz:213.33},
-  {id:"ei_7",name:"Б. септима ✨",hz:240},
-  {id:"ei_8",name:"Октава 2^8 ✨",hz:256}
-];
-SPECTRA["Интервалы 440 Гц (1–8)"] = [
-  {id:"i440_1",name:"1 · Прима ✨",hz:440},
-  {id:"i440_2",name:"2 · Секунда ✨",hz:495},
-  {id:"i440_3",name:"3 · Б. терция ✨",hz:550},
-  {id:"i440_4",name:"4 · Кварта ✨",hz:586.67},
-  {id:"i440_5",name:"5 · Квинта ✨",hz:660},
-  {id:"i440_6",name:"6 · Б. секста ✨",hz:733.33},
-  {id:"i440_7",name:"7 · Б. септима ✨",hz:825},
-  {id:"i440_8",name:"8 · Октава ✨",hz:880}
-];
-SPECTRA["Интервалы 432 Гц (1–8)"] = [
-  {id:"i432_1",name:"1 · Прима ✨",hz:432},
-  {id:"i432_2",name:"2 · Секунда ✨",hz:486},
-  {id:"i432_3",name:"3 · Б. терция ✨",hz:540},
-  {id:"i432_4",name:"4 · Кварта ✨",hz:576},
-  {id:"i432_5",name:"5 · Квинта ✨",hz:648},
-  {id:"i432_6",name:"6 · Б. секста ✨",hz:720},
-  {id:"i432_7",name:"7 · Б. септима ✨",hz:810},
-  {id:"i432_8",name:"8 · Октава ✨",hz:864}
-];
-SPECTRA["Резонансы Шумана 🌍"] = [
-  {id:"sh_1",name:"1-я мода 🌍",hz:125.28},
-  {id:"sh_2",name:"2-я мода 🌍",hz:228.8},
-  {id:"sh_3",name:"3-я мода 🌍",hz:332.8},
-  {id:"sh_4",name:"4-я мода 🌍",hz:436.8},
-  {id:"sh_5",name:"5-я мода 🌍",hz:540.8}
-];
-SPECTRA["Космическая октава Земли 🌏"] = [
-  {id:"ea_1",name:"Год Земли (Ом) 🌏",hz:136.1},
-  {id:"ea_2",name:"Платонов год 🌏",hz:172.06},
-  {id:"ea_3",name:"Сутки Земли 🌏",hz:194.18},
-  {id:"ea_4",name:"Месяц Луны 🌏",hz:210.42}
-];
-SPECTRA["Солнце и планеты 🪐"] = [
-  {id:"pl_0",name:"Солнце 🪐",hz:126.22},
-  {id:"pl_1",name:"Меркурий 🪐",hz:141.27},
-  {id:"pl_2",name:"Венера 🪐",hz:221.23},
-  {id:"pl_3",name:"Земля 🪐",hz:136.1},
-  {id:"pl_4",name:"Марс 🪐",hz:144.72},
-  {id:"pl_5",name:"Юпитер 🪐",hz:183.58},
-  {id:"pl_6",name:"Сатурн 🪐",hz:147.85},
-  {id:"pl_7",name:"Уран 🪐",hz:207.36},
-  {id:"pl_8",name:"Нептун 🪐",hz:211.44}
-];
-SPECTRA["Пульсары и космос 🌌"] = [
-  {id:"pu_1",name:"Водород 21 см 🌌",hz:169.33},
-  {id:"pu_2",name:"Пульсар Вела 🌌",hz:179.04},
-  {id:"pu_3",name:"Пульсар Краб 🌌",hz:241.6}
-];
-SPECTRA["Атомы и элементы ⚛️"] = [
-  {id:"h_1",name:"Водород H-α ⚛️",hz:415.46},
-  {id:"h_5",name:"Водород L-α ⚛️",hz:338.65},
-  {id:"he_3",name:"Гелий D3 ⚛️",hz:464},
-  {id:"w_1",name:"Вода H₂O ⚛️",hz:139.2},
-  {id:"hg_3",name:"Ртуть Hg ⚛️",hz:499.3},
-  {id:"cs_1",name:"Цезий D1 ⚛️",hz:273.96},
-  {id:"cs_2",name:"Цезий D2 ⚛️",hz:304.87},
-  {id:"si_3",name:"Кремний Si ⚛️",hz:539.28},
-  {id:"c_3",name:"Графен C ⚛️",hz:539.68}
-];
-SPECTRA["Константы Вселенной 🔭"] = [
-  {id:"al_1",name:"1/α База 🔭",hz:137.04},
-  {id:"al_2",name:"1/α +1 Гц 🔭",hz:138.04},
-  {id:"al_3",name:"2/α Октава 🔭",hz:274.07},
-  {id:"al_4",name:"3/α Квинта 🔭",hz:411.11},
-  {id:"al_5",name:"4/α Дв.октава 🔭",hz:548.14},
-  {id:"ph_2",name:"Золотое φ⁰ 🔭",hz:216},
-  {id:"ph_3",name:"Золотое φ¹ 🔭",hz:349.5},
-  {id:"cm_2",name:"Реликт CMB 🔭",hz:273}
-];
-SPECTRA["Нейромедиаторы 🧬"] = [
-  {id:"sr_1",name:"Серотонин 🧬",hz:173.4},
-  {id:"da_2",name:"Дофамин 🧬",hz:294},
-  {id:"mt_1",name:"Мелатонин 1 🧬",hz:191.03},
-  {id:"mt_2",name:"Мелатонин 2 🧬",hz:311.14},
-  {id:"ox_1",name:"Окситоцин 🧬",hz:116.22},
-  {id:"dm_2",name:"ДМТ 🧬",hz:549.9}
-];
-var C_NAMES = [
-  "C3 (1)","C♯3 (♭9)","D3 (9)","D♯3 (m3)","E3 (3)","F3 (11)",
-  "F♯3 (♯11)","G3 (5)","G♯3","A3 (13)","A♯3 (♭7)","B3 (7)",
-  "C4 (8)","C♯4 (♭9↑)","D4 (9↑)","D♯4","E4","F4 (11↑)",
-  "F♯4 (♯11↑)","G4","G♯4","A4 (13↑)"
-];
-SPECTRA["Нота До · 440 Гц 🎹"] = [];
-SPECTRA["Нота До · 432 Гц 🎹"] = [];
-for (var m = 0; m < C_NAMES.length; m++) {
-  var hz4 = +(440 * Math.pow(2, (m - 21) / 12)).toFixed(2);
-  var hz3 = +(432 * Math.pow(2, (m - 21) / 12)).toFixed(2);
-  SPECTRA["Нота До · 440 Гц 🎹"].push({id:"c4_"+m, name:C_NAMES[m]+" 🎹", hz:hz4});
-  SPECTRA["Нота До · 432 Гц 🎹"].push({id:"c3_"+m, name:C_NAMES[m]+" 🎹", hz:hz3});
-}
-var BUILTIN_MIXES = {
-  "Музыка сфер 1": ["pc_1","pc_4","pc_5","pc_8"],
-  "Музыка сфер 2": ["al_1","al_2","al_3","al_4","al_5","h_5","h_1","cs_1","cs_2","dm_2"],
-  "Солнечная система 🪐": ["pl_0","pl_1","pl_2","pl_3","pl_4","pl_5","pl_6","pl_7","pl_8"],
-  "Голос Земли 🌍": ["sh_1","ea_1","ea_3","ea_4"],
-  "Дыхание космоса 🌌": ["pu_1","pu_2","pu_3"],
-  "Сфера 1 (108 Гц)": ["ai_0","ai_1","ai_3","ai_5","ai_7","ai_8","ai_9"],
-  "Сфера 2 (C♯sus2)": ["tr_0","tr_1","tr_2","tr_5","tr_8","tr_9","tr_11","tr_12"],
-  "Сфера 3 (128 Гц)": ["ei_0","ei_1","ei_3","ei_5","ei_8"],
-  "Сфера 4 (Ночной покой)": ["ai_0","mt_1","mt_2","ox_1"],
-  "Новый (пустой)": []
-};
-var C_CHORDS = [
-  ["C Major",[0,4,7,12]], ["C Minor",[0,3,7,12]],
-  ["Cmaj9 (Джаз)",[0,4,7,11,14]], ["Cm9 (Нео-соул)",[0,3,7,10,14]],
-  ["Cmaj9♯11 (Лидийский)",[0,4,7,11,14,18]], ["Cm11 (Глубокий)",[0,3,7,10,14,17]],
-  ["C13sus4 (Мат-рок)",[0,5,7,10,14,21]], ["Cmaj13♯11 (Космо)",[0,4,11,14,18,21]],
-  ["C7♭9♯11 (Альтер.)",[0,4,10,13,18]], ["Cm(maj9) (Нуар)",[0,3,7,11,14]]
-];
-C_CHORDS.forEach(function(ch){
-  BUILTIN_MIXES[ch[0]+" · 440 Гц"] = ch[1].map(function(n){return "c4_"+n;});
-});
-C_CHORDS.forEach(function(ch){
-  BUILTIN_MIXES[ch[0]+" · 432 Гц"] = ch[1].map(function(n){return "c3_"+n;});
-});
-var NOTES = ["8/1","6/1","4/1","3/1","2/1","1/1","1/2","1/3",
-  "1/4","1/5","1/6","1/7","1/8","1/10","1/12","1/16","1/24","1/32"];
-var NOTE_BEATS = [32,24,16,12,8,4,2,4/3,1,0.8,2/3,4/7,0.5,0.4,1/3,0.25,1/6,0.125];
-var LFO_PRESETS = [
-  {ru:"Луна 🌙 (0,05 Гц)",en:"Moon 🌙 (0.05 Hz)",hz:0.05},
-  {ru:"Дельта (0,5–4 Гц) 💤",en:"Delta (0.5–4 Hz) 💤",hz:2},
-  {ru:"Тета (4–8 Гц) 🧘",en:"Theta (4–8 Hz) 🧘",hz:6},
-  {ru:"Шуман 🌍 (7,83 Гц)",en:"Schumann 🌍 (7.83 Hz)",hz:7.83},
-  {ru:"Альфа (8–13 Гц) 🌊",en:"Alpha (8–13 Hz) 🌊",hz:10},
-  {ru:"Бета (14–30+ Гц) ⚡",en:"Beta (14–30+ Hz) ⚡",hz:20},
-  {ru:"Гамма (>30 Гц) 🔮",en:"Gamma (>30 Hz) 🔮",hz:40}
-];
-var ALL_VOICES = {};
-Object.keys(SPECTRA).forEach(function(k){
-  SPECTRA[k].forEach(function(v){ALL_VOICES[v.id]=v;});
-});
-var customVoices = JSON.parse(localStorage.getItem("q_custom_v")||"[]");
-customVoices.forEach(function(v){ALL_VOICES[v.id]=v;});
-
-var ctx=null, isPlaying=false, lang="en", semi=0, revShift=12;
-var currentMode="mix", currentKey="Музыка сфер 1";
-var activeVoices = new Map(), preState = {};
-var masterGain=null, arpGain=null, shimOscBus=null;
-var preBus=null, fHP=null, fLP=null, postFltBus=null, fltBypass=true;
-var lofiIn=null, lofiOut=null, lofiShape=null, lofiNode=null;
-var lofiActive=false, lofiSrHz=9000, lofiClip=0, postFxBus=null;
-var lfoAmpGain=null, lfoPanNode=null, lfoPanOsc=null, lfoPanDepth=null;
-var lfoAmpOsc=null, lfoAmpDepth=null, panMode="sin", ampMode="sin";
-var panTimer=null, ampTimer=null, dlyIn=null, dlyOut=null;
-var dlyL=null, dlyR=null, dlyFbL=null, dlyFbR=null, dlyPanL=null, dlyPanR=null;
-var dlyActive=false, dlyPP=false, dlyIdx=8, dlyDiv=1;
-var shimIn=null, shimPre=null, shimOut=null, shimDelays=[], shimFbs=[], shimAp=[];
-var shimActive=false, roomPct=60, densPct=75, revFbPct=65;
-var noiseGain=null, noiseHP=null, noiseLP=null, noisePan=null, noiseAmp=null;
-var nLfoPan=false, nLfoAmp=false, analyser=null;
-var arpOn=false, arpTimer=null, arpIdx=12, arpDiv=1, arpOct=2, arpRep=35;
-var arpScaleIdx=0, arpMotif=[], arpStep=0, arpLastDeg=0;
-var arpAtk=0.03, arpDec=0.18, arpSus=0.55, arpRel=0.45;
-var glideOn=false, glideSec=0.12, gO1=null, gO2=null, gGain=null, gPan=null, gActive=false;
-
-function makeClipCurve(amt){
-  var n=2048, c=new Float32Array(n), k=1+(amt/100)*25, d=Math.tanh(k);
-  for(var i=0;i<n;i++){var x=(i*2)/n-1; c[i]=Math.tanh(k*x)/d;}
-  return c;
-}
-function initAudio(){
-  if(ctx) return;
-  var AC = window.AudioContext || window.webkitAudioContext;
-  ctx = new AC();
-  analyser = ctx.createAnalyser(); analyser.fftSize = 1024;
-  masterGain = ctx.createGain(); masterGain.gain.value = 0.8;
-  arpGain = ctx.createGain(); arpGain.gain.value = 0.7;
-  shimOscBus = ctx.createGain(); shimOscBus.gain.value = 0.8;
-  preBus = ctx.createGain(); postFltBus = ctx.createGain(); postFxBus = ctx.createGain();
-  masterGain.connect(preBus); arpGain.connect(preBus);
-
-  fHP = ctx.createBiquadFilter(); fHP.type="highpass"; fHP.frequency.value=20;
-  fLP = ctx.createBiquadFilter(); fLP.type="lowpass"; fLP.frequency.value=20000;
-  preBus.connect(postFltBus);
-
-  lofiIn = ctx.createGain(); lofiOut = ctx.createGain();
-  lofiShape = ctx.createWaveShaper(); lofiShape.curve = makeClipCurve(0);
-  lofiNode = ctx.createScriptProcessor(2048, 1, 1);
-  var ph=0, lastS=0;
-  lofiNode.onaudioprocess = function(e){
-    var inp=e.inputBuffer.getChannelData(0), out=e.outputBuffer.getChannelData(0);
-    var step=lofiSrHz/ctx.sampleRate;
-    for(var i=0;i<inp.length;i++){
-      ph+=step; if(ph>=1){ph-=1; lastS=inp[i];} out[i]=lastS;
-    }
-  };
-  lofiIn.connect(lofiShape); lofiShape.connect(lofiNode); lofiNode.connect(lofiOut);
-  postFltBus.connect(postFxBus);
-
-  lfoAmpGain = ctx.createGain(); lfoAmpGain.gain.value = 1;
-  lfoPanNode = ctx.createStereoPanner(); lfoPanNode.pan.value = 0;
-  postFxBus.connect(lfoAmpGain); lfoAmpGain.connect(lfoPanNode);
-  lfoPanNode.connect(ctx.destination); lfoPanNode.connect(analyser);
-
-  lfoPanOsc = ctx.createOscillator(); lfoPanOsc.frequency.value = 0.25;
-  lfoPanDepth = ctx.createGain(); lfoPanDepth.gain.value = 0;
-  lfoPanOsc.connect(lfoPanDepth); lfoPanDepth.connect(lfoPanNode.pan); lfoPanOsc.start();
-
-  lfoAmpOsc = ctx.createOscillator(); lfoAmpOsc.frequency.value = 0.5;
-  lfoAmpDepth = ctx.createGain(); lfoAmpDepth.gain.value = 0;
-  lfoAmpOsc.connect(lfoAmpDepth); lfoAmpDepth.connect(lfoAmpGain.gain); lfoAmpOsc.start();
-}
-var SCALES = [
-  {ru:"Мажорная пентатоника",en:"Major Pentatonic",s:[0,2,4,7,9]},
-  {ru:"Минорная пентатоника",en:"Minor Pentatonic",s:[0,3,5,7,10]},
-  {ru:"Лидийская пентатоника",en:"Lydian Pentatonic",s:[0,4,6,7,11]},
-  {ru:"Махавишну (Лидийский дом.)",en:"Mahavishnu (Lydian Dom.)",s:[0,2,4,6,7,9,10]},
-  {ru:"Кумои (Япония)",en:"Kumoi (Japanese)",s:[0,2,3,7,9]},
-  {ru:"Ивато (Япония)",en:"Iwato (Japanese)",s:[0,1,5,6,10]},
-  {ru:"Инсен (Япония)",en:"Insen (Japanese)",s:[0,1,5,7,10]},
-  {ru:"Хирайоши (Япония)",en:"Hirajoshi (Japanese)",s:[0,2,3,7,8]},
-  {ru:"Пелог (Бали)",en:"Pelog (Balinese)",s:[0,1,3,7,8]},
-  {ru:"Египетский лад",en:"Egyptian",s:[0,2,5,7,10]},
-  {ru:"Уменьшённый (Тон–Полутон)",en:"Diminished (Whole–Half)",s:[0,2,3,5,6,8,9,11]},
-  {ru:"Уменьшённый дом. (Полутон–Тон)",en:"Diminished Dom. (Half–Whole)",s:[0,1,3,4,6,7,9,10]},
-  {ru:"Увеличенный (М.терция–Полутон)",en:"Augmented (m3–Half)",s:[0,3,4,7,8,11]},
-  {ru:"Увеличенный инв. (Полутон–М.терция)",en:"Augmented Inv. (Half–m3)",s:[0,1,4,5,8,9]},
-  {ru:"Целотонный (Whole Tone)",en:"Whole Tone",s:[0,2,4,6,8,10]},
-  {ru:"Прометеев лад (Мистический)",en:"Prometheus (Mystic)",s:[0,2,4,6,9,10]},
-  {ru:"Лидийский увеличенный",en:"Lydian Augmented",s:[0,2,4,6,8,9,11]},
-  {ru:"Минорный блюз",en:"Minor Blues",s:[0,3,5,6,7,10]},
-  {ru:"Мажорный блюз",en:"Major Blues",s:[0,2,3,4,7,9]},
-  {ru:"Дабл Гармоник Мажор",en:"Double Harmonic Major",s:[0,1,4,5,7,8,11]},
-  {ru:"Дабл Гармоник Минор",en:"Double Harmonic Minor",s:[0,2,3,6,7,8,11]},
-  {ru:"Гармонический минор",en:"Harmonic Minor",s:[0,2,3,5,7,8,11]},
-  {ru:"Гармонический мажор",en:"Harmonic Major",s:[0,2,4,5,7,8,11]},
-  {ru:"Мелодический минор",en:"Melodic Minor",s:[0,2,3,5,7,9,11]},
-  {ru:"Мелодический мажор",en:"Melodic Major",s:[0,2,4,5,7,8,10]},
-  {ru:"Ионийский (Мажор)",en:"Ionian (Major)",s:[0,2,4,5,7,9,11]},
-  {ru:"Дорийский",en:"Dorian",s:[0,2,3,5,7,9,10]},
-  {ru:"Фригийский",en:"Phrygian",s:[0,1,3,5,7,8,10]},
-  {ru:"Лидийский",en:"Lydian",s:[0,2,4,6,7,9,11]},
-  {ru:"Миксолидийский",en:"Mixolydian",s:[0,2,4,5,7,9,10]},
-  {ru:"Эолийский (Минор)",en:"Aeolian (Minor)",s:[0,2,3,5,7,8,10]},
-  {ru:"Локрийский",en:"Locrian",s:[0,1,3,5,6,8,10]}
-];
-function finishInitAudio(){
-  dlyIn = ctx.createGain(); dlyOut = ctx.createGain(); dlyOut.gain.value = 0;
-  dlyL = ctx.createDelay(30); dlyR = ctx.createDelay(30);
-  dlyFbL = ctx.createGain(); dlyFbR = ctx.createGain();
-  dlyFbL.gain.value = 0.4; dlyFbR.gain.value = 0.4;
-  dlyPanL = ctx.createStereoPanner(); dlyPanR = ctx.createStereoPanner();
-  dlyIn.connect(dlyL); dlyL.connect(dlyFbL); dlyFbL.connect(dlyR);
-  dlyR.connect(dlyFbR); dlyFbR.connect(dlyL);
-  dlyL.connect(dlyPanL); dlyR.connect(dlyPanR);
-  dlyPanL.connect(dlyOut); dlyPanR.connect(dlyOut);
-
-  shimIn = ctx.createGain(); shimPre = ctx.createDelay(1);
-  shimPre.delayTime.value = 0.035;
-  shimOut = ctx.createGain(); shimOut.gain.value = 0.45;
-  shimOscBus.connect(shimIn); shimIn.connect(shimPre);
-  var ap1 = ctx.createBiquadFilter(); ap1.type="allpass"; ap1.frequency.value=340;
-  var ap2 = ctx.createBiquadFilter(); ap2.type="allpass"; ap2.frequency.value=980;
-  shimPre.connect(ap1); ap1.connect(ap2); shimAp = [ap1, ap2];
-  var baseT = [0.13, 0.19, 0.27, 0.37];
-  for(var j=0;j<4;j++){
-    var dl = ctx.createDelay(2); dl.delayTime.value = baseT[j];
-    var fb = ctx.createGain(); fb.gain.value = 0.65;
-    var lp = ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value = 2600;
-    ap2.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl);
-    lp.connect(shimOut); shimDelays.push(dl); shimFbs.push(fb);
-  }
-  updRoom(); setShimBypass(true);
-
-  var buf = ctx.createBuffer(1, ctx.sampleRate*3, ctx.sampleRate);
-  var dat = buf.getChannelData(0);
-  for(var i=0;i<dat.length;i++) dat[i] = Math.random()*2-1;
-  var nSrc = ctx.createBufferSource(); nSrc.buffer = buf; nSrc.loop = true;
-  noiseHP = ctx.createBiquadFilter(); noiseHP.type="highpass"; noiseHP.frequency.value=20;
-  noiseLP = ctx.createBiquadFilter(); noiseLP.type="lowpass"; noiseLP.frequency.value=1200;
-  noiseGain = ctx.createGain(); noiseGain.gain.value=0;
-  noiseAmp = ctx.createGain(); noiseAmp.gain.value=1;
-  noisePan = ctx.createStereoPanner(); noisePan.pan.value=0;
-  nSrc.connect(noiseHP); noiseHP.connect(noiseLP); noiseLP.connect(noiseGain);
-  noiseGain.connect(noiseAmp); noiseAmp.connect(noisePan);
-  noisePan.connect(ctx.destination); noisePan.connect(analyser); nSrc.start();
-}
-var _origInit = initAudio;
-initAudio = function(){ if(!ctx){ _origInit(); finishInitAudio(); } };
-function calcHz(hz){return hz*Math.pow(2,semi/12);}
-function calcShimHz(hz){return calcHz(hz)*Math.pow(2,revShift/12);}
-function noteSec(idx,div){return 0.5*NOTE_BEATS[idx]*div;}
-function updFilterBypass(){if(!ctx)return;var hp=fHP.frequency.value,lp=fLP.frequency.value,q=fLP.Q.value,need=(hp<=22&&lp>=19500&&q<=0.75);document.getElementById("v-flt-st").textContent=need?"Bypass":"Active";if(need&&!fltBypass){try{preBus.disconnect();fHP.disconnect();fLP.disconnect();}catch(e){}preBus.connect(postFltBus);fltBypass=true;}else if(!need&&fltBypass){try{preBus.disconnect();}catch(e){}preBus.connect(fHP);fHP.connect(fLP);fLP.connect(postFltBus);fltBypass=false;}}
-function setLofiBypass(on){if(!ctx)return;if(on&&!lofiActive){try{postFltBus.disconnect();}catch(e){}postFltBus.connect(lofiIn);lofiOut.connect(postFxBus);lofiActive=true;}else if(!on&&lofiActive){try{postFltBus.disconnect();lofiOut.disconnect();}catch(e){}postFltBus.connect(postFxBus);lofiActive=false;}}
-function setDlyBypass(on){if(!ctx)return;if(on&&!dlyActive){postFxBus.connect(dlyIn);dlyOut.connect(lfoAmpGain);if(shimActive)dlyOut.connect(shimIn);dlyActive=true;}else if(!on&&dlyActive){try{postFxBus.disconnect(dlyIn);dlyOut.disconnect();}catch(e){}dlyActive=false;}}
-function setShimBypass(on){if(!ctx)return;if(on&&!shimActive){postFxBus.connect(shimIn);if(dlyActive)dlyOut.connect(shimIn);shimOut.connect(ctx.destination);shimOut.connect(analyser);shimActive=true;}else if(!on&&shimActive){try{postFxBus.disconnect(shimIn);}catch(e){}try{if(dlyActive)dlyOut.disconnect(shimIn);}catch(e){}try{shimOut.disconnect();}catch(e){}shimActive=false;}}
-function updRoom(){
-  if(!ctx)return;
-  var k=roomPct/100, d=densPct/100, fb=(revFbPct/100)*(0.6+d*0.32);
-  var baseT=[0.13,0.19,0.27,0.37];
-  for(var i=0;i<4;i++){
-    shimDelays[i].delayTime.setTargetAtTime(baseT[i]*(0.4+k*1.6), ctx.currentTime, 0.03);
-    shimFbs[i].gain.setTargetAtTime(Math.min(0.92, fb), ctx.currentTime, 0.03);
-  }
-  shimAp.forEach(function(a){a.Q.setTargetAtTime(1+d*9, ctx.currentTime, 0.03);});
-}
-function updDlyTime(){
-  var sec=noteSec(dlyIdx,dlyDiv);
-  var tag=dlyDiv===1?"":(dlyDiv<1?" T":" D");
-  var tStr=sec>=1?sec.toFixed(2)+" s":Math.round(sec*1000)+" ms";
-  document.getElementById("v-dly-t").textContent = NOTES[dlyIdx]+tag+" ("+tStr+")";
-  if(!ctx)return;
-  dlyL.delayTime.setTargetAtTime(sec,ctx.currentTime,0.03);
-  dlyR.delayTime.setTargetAtTime(dlyPP?sec*1.5:sec,ctx.currentTime,0.03);
-  dlyPanL.pan.setTargetAtTime(dlyPP?-0.85:0,ctx.currentTime,0.02);
-  dlyPanR.pan.setTargetAtTime(dlyPP?0.85:0,ctx.currentTime,0.02);
-}
-function genMotif(){
-  var sc=SCALES[arpScaleIdx].s, len=sc.length*arpOct, deg=0; arpMotif=[];
-  for(var i=0;i<8;i++){
-    if(i>0 && Math.random()<0.18 && arpMotif[i-1]!==-1){arpMotif.push(-1);continue;}
-    var st=(Math.random()<0.75)?(Math.random()<0.5?1:-1):(Math.random()<0.5?2:-2);
-    deg=Math.max(0,Math.min(len-1,deg+st)); arpMotif.push(deg);
-  }
-  arpStep=0;
-}
-function stopGlide(){
-  if(gO1){try{gO1.stop();gO2.stop();}catch(e){} gO1=null; gO2=null; gActive=false;}
-}
-function restartArp(){
-  if(arpTimer){clearInterval(arpTimer); arpTimer=null;}
-  var sec=noteSec(arpIdx,arpDiv);
-  var tag=arpDiv===1?"":(arpDiv<1?" T":" D");
-  var tStr=sec>=1?sec.toFixed(2)+" s":Math.round(sec*1000)+" ms";
-  document.getElementById("v-arp-rate").textContent = NOTES[arpIdx]+tag+" ("+tStr+")";
-  if(arpOn && isPlaying && Number(document.getElementById("s-arp-vol").value)>0){
-    playArpNote(); arpTimer=setInterval(playArpNote, sec*1000);
-  }else stopGlide();
-}
-function playArpNote(){
-  if(!ctx || !isPlaying || !arpOn || Number(document.getElementById("s-arp-vol").value)===0){
-    stopGlide(); return;
-  }
-  var sc=SCALES[arpScaleIdx].s, len=sc.length*arpOct, deg=0;
-  if(arpRep>=100){
-    if(!arpMotif.length)genMotif();
-    deg=arpMotif[arpStep%arpMotif.length]; arpStep++;
-  }else{
-    if(Math.random()<0.16) deg=-1;
-    else if(Math.random()*100<arpRep) deg=arpLastDeg;
-    else{
-      var st=(Math.random()<0.75)?(Math.random()<0.5?1:-1):(Math.random()<0.5?2:-2);
-      arpLastDeg=Math.max(0,Math.min(len-1,arpLastDeg+st)); deg=arpLastDeg;
-    }
-  }
-  var now=ctx.currentTime, stepSec=noteSec(arpIdx,arpDiv);
-  if(deg===-1){
-    if(gActive && gGain){
-      gGain.gain.cancelScheduledValues(now);
-      gGain.gain.setTargetAtTime(0.0001,now,arpRel*0.3);
-    }
-    return;
-  }
-  var root=137.04, fk=activeVoices.keys().next().value;
-  if(fk && ALL_VOICES[fk]) root=ALL_VOICES[fk].hz;
-  var semiOff=Math.floor(deg/sc.length)*12 + sc[deg%sc.length];
-  var f=calcHz(root)*Math.pow(2,semiOff/12), sf=f*Math.pow(2,revShift/12);
-  if(glideOn){
-    if(!gActive){
-      gO1=ctx.createOscillator(); gO2=ctx.createOscillator();
-      gGain=ctx.createGain(); gPan=ctx.createStereoPanner();
-      gO1.type="sine"; gO2.type="triangle"; gO1.frequency.value=f; gO2.frequency.value=f*2;
-      var g2=ctx.createGain(); g2.gain.value=0.22; gGain.gain.value=0.0001;
-      gO1.connect(gGain); gO2.connect(g2); g2.connect(gGain); gGain.connect(gPan); gPan.connect(arpGain);
-      gO1.start(now); gO2.start(now); gActive=true;
-    }else{
-      gO1.frequency.cancelScheduledValues(now); gO2.frequency.cancelScheduledValues(now);
-      gO1.frequency.setValueAtTime(gO1.frequency.value,now);
-      gO2.frequency.setValueAtTime(gO2.frequency.value,now);
-      gO1.frequency.exponentialRampToValueAtTime(f, now+glideSec);
-      gO2.frequency.exponentialRampToValueAtTime(f*2, now+glideSec);
-    }
-    gPan.pan.setTargetAtTime((Math.random()-0.5)*0.6, now, 0.05);
-    gGain.gain.cancelScheduledValues(now);
-    gGain.gain.setValueAtTime(Math.max(0.001,gGain.gain.value), now);
-    gGain.gain.linearRampToValueAtTime(0.28, now+arpAtk);
-    gGain.gain.linearRampToValueAtTime(0.28*arpSus, now+arpAtk+arpDec);
-  }else{
-    stopGlide();
-    var o1=ctx.createOscillator(), o2=ctx.createOscillator(), os=ctx.createOscillator();
-    var g=ctx.createGain(), gs=ctx.createGain(), p=ctx.createStereoPanner();
-    o1.type="sine"; o1.frequency.value=f; o2.type="triangle"; o2.frequency.value=f*2;
-    os.type="sine"; os.frequency.value=sf;
-    var g2=ctx.createGain(); g2.gain.value=0.22; gs.gain.value=0.25; p.pan.value=(Math.random()-0.5)*0.7;
-    var hold=Math.max(0.02, stepSec*0.6);
-    g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(0.28, now+arpAtk);
-    g.gain.linearRampToValueAtTime(Math.max(0.001,0.28*arpSus), now+arpAtk+arpDec);
-    g.gain.setValueAtTime(Math.max(0.001,0.28*arpSus), now+arpAtk+arpDec+hold);
-    g.gain.exponentialRampToValueAtTime(0.0001, now+arpAtk+arpDec+hold+arpRel);
-    o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(p); p.connect(arpGain);
-    os.connect(gs); gs.connect(g); g.connect(shimIn);
-    var endT=now+arpAtk+arpDec+hold+arpRel+0.05;
-    o1.start(now); o2.start(now); os.start(now); o1.stop(endT); o2.stop(endT); os.stop(endT);
-  }
-}
-function startVoiceNode(id){
-  var it=activeVoices.get(id); if(!it || !ctx || it.osc) return;
-  var v=ALL_VOICES[id], osc=ctx.createOscillator();
-  var shim=ctx.createOscillator(), filt=ctx.createBiquadFilter();
-  filt.type="lowpass";
-  filt.frequency.value = it.wave==="sawtooth"?1800:(it.wave==="square"?1500:20000);
-  osc.type=it.wave; osc.frequency.value=calcHz(v.hz);
-  shim.type="sine"; shim.frequency.value=calcShimHz(v.hz);
-  var g=ctx.createGain(), sg=ctx.createGain(), panNode=ctx.createStereoPanner();
-  g.gain.value=0.0001; g.gain.setTargetAtTime(0.11*it.vol, ctx.currentTime, 0.08);
-  sg.gain.value=0.05*it.vol; panNode.pan.value=it.pan;
-  osc.connect(filt); filt.connect(g); g.connect(panNode); panNode.connect(masterGain);
-  shim.connect(sg); sg.connect(shimOscBus);
-  osc.start(); shim.start();
-  it.osc=osc; it.shim=shim; it.filt=filt; it.g=g; it.sg=sg; it.panNode=panNode;
-}
-function stopVoiceNode(it){
-  if(!it || !it.osc) return;
-  var osc=it.osc, shim=it.shim, g=it.g; it.osc=null; it.shim=null;
-  if(ctx) g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.05);
-  setTimeout(function(){try{osc.stop();shim.stop();}catch(e){}}, 250);
-}
-function addVoice(id, autoPlay){
-  if(!ALL_VOICES[id]) return;
-  if(!activeVoices.has(id)){
-    var st=preState[id]||{};
-    activeVoices.set(id,{vol:st.vol!=null?st.vol:1, pan:st.pan||0, wave:st.wave||"sine"});
-  }
-  if(isPlaying && autoPlay){initAudio(); startVoiceNode(id);}
-  renderUI();
-}
-function removeVoice(id){
-  if(!activeVoices.has(id))return;
-  stopVoiceNode(activeVoices.get(id)); activeVoices.delete(id); renderUI();
-}
-function clearAllVoices(){
-  activeVoices.forEach(function(it){stopVoiceNode(it);});
-  activeVoices.clear(); renderUI();
-}
-function loadMix(name){
-  clearAllVoices();
-  var saved=JSON.parse(localStorage.getItem("q_user_mixes")||"{}");
-  var list=BUILTIN_MIXES[name]||saved[name]||[];
-  list.forEach(function(e){
-    if(typeof e==="string") addVoice(e,true);
-    else if(ALL_VOICES[e.id]){
-      preState[e.id]={vol:e.vol!=null?e.vol:1, pan:e.pan||0, wave:e.wave||"sine"};
-      activeVoices.set(e.id, Object.assign({},preState[e.id]));
-      if(isPlaying){initAudio(); startVoiceNode(e.id);}
-    }
-  });
-  renderUI();
-}
-function toggleAcc(id){
-  document.getElementById(id).classList.toggle("closed");
-  var o1=!document.getElementById("sec-osc").classList.contains("closed");
-  var o2=!document.getElementById("sec-mix").classList.contains("closed");
-  var o3=!document.getElementById("sec-shift").classList.contains("closed");
-  document.getElementById("sec-wave").classList.toggle("grow", !(o1||o2||o3));
-}
-function setBVol(id,v){
-  var val=v/100; preState[id]=Object.assign(preState[id]||{},{vol:val});
-  if(activeVoices.has(id)){
-    var it=activeVoices.get(id); it.vol=val;
-    if(it.g&&ctx){
-      it.g.gain.setTargetAtTime(0.11*val,ctx.currentTime,0.02);
-      it.sg.gain.setTargetAtTime(0.05*val,ctx.currentTime,0.02);
-    }
-  }
-}
-function setBPan(id,v){
-  var p=v/100; preState[id]=Object.assign(preState[id]||{},{pan:p});
-  if(activeVoices.has(id)){
-    var it=activeVoices.get(id); it.pan=p;
-    if(it.panNode&&ctx)it.panNode.pan.setTargetAtTime(p,ctx.currentTime,0.02);
-  }
-}
-function setBWave(id,w){
-  preState[id]=Object.assign(preState[id]||{},{wave:w});
-  if(activeVoices.has(id)){
-    var it=activeVoices.get(id); it.wave=w;
-    if(it.osc){
-      it.osc.type=w;
-      it.filt.frequency.value=w==="sawtooth"?1800:(w==="square"?1500:20000);
-    }
-  }
-  renderUI();
-}
-function renderUI(){
-  document.getElementById("wave-status").textContent = currentKey+" · "+activeVoices.size+(lang==="ru"?" гол.":" vox");
-  document.getElementById("mix-count").textContent = activeVoices.size+(lang==="ru"?" активных":" active");
-  document.getElementById("btn-all-tab").style.display = currentMode==="spec"?"inline-block":"none";
-  var grid=document.getElementById("bubbles-grid"); grid.innerHTML="";
-  var list=[];
-  if(currentMode==="spec") list=SPECTRA[currentKey].concat(customVoices);
-  else{
-    var saved=JSON.parse(localStorage.getItem("q_user_mixes")||"{}");
-    var raw=BUILTIN_MIXES[currentKey]||saved[currentKey]||[];
-    var ids=new Set(raw.map(function(x){return typeof x==="string"?x:x.id;}));
-    activeVoices.forEach(function(_,id){ids.add(id);});
-    list=Array.from(ids).map(function(id){return ALL_VOICES[id];}).filter(Boolean);
-  }
-  list.forEach(function(v){
-    var act=activeVoices.has(v.id);
-    var st=act?activeVoices.get(v.id):(preState[v.id]||{vol:1,pan:0,wave:"sine"});
-    var b=document.createElement("div"); b.className="bubble"+(act?" active":"");
-    var del=v.isCustom?'<span class="b-del">×</span>':'';
-    var wBtns=['sine','triangle','sawtooth','square'].map(function(w){
-      var lbl={sine:'Sin',triangle:'Tri',sawtooth:'Saw',square:'Sqr'}[w];
-      return '<button class="w-btn '+(st.wave===w?'accent':'')+'" onclick="setBWave(\''+v.id+'\',\''+w+'\')">'+lbl+'</button>';
-    }).join('');
-    b.innerHTML='<div class="b-hz">'+calcHz(v.hz).toFixed(2)+' Hz</div><div class="b-name">'+v.name+'</div>'+del+
-      '<div class="b-ctrl" onclick="event.stopPropagation()">'+
-      '<div class="b-sl"><span>Vol</span><input type="range" min="0" max="100" value="'+Math.round(st.vol*100)+'" oninput="setBVol(\''+v.id+'\',this.value)" /></div>'+
-      '<div class="b-sl"><span>L</span><input type="range" min="-100" max="100" value="'+Math.round(st.pan*100)+'" oninput="setBPan(\''+v.id+'\',this.value)" /><span>R</span></div>'+
-      '<div class="b-waves">'+wBtns+'</div></div>';
-    b.onclick=function(e){
-      if(e.target.classList.contains("b-del")){
-        removeVoice(v.id); customVoices=customVoices.filter(function(x){return x.id!==v.id;});
-        localStorage.setItem("q_custom_v",JSON.stringify(customVoices)); delete ALL_VOICES[v.id]; renderUI(); return;
-      }
-      act?removeVoice(v.id):addVoice(v.id,true);
-    };
-    grid.appendChild(b);
-  });
-}
-function updFreqs(){
-  if(!ctx)return;
-  activeVoices.forEach(function(i,id){
-    var v=ALL_VOICES[id];
-    if(i.osc&&v){
-      i.osc.frequency.setTargetAtTime(calcHz(v.hz),ctx.currentTime,0.03);
-      i.shim.frequency.setTargetAtTime(calcShimHz(v.hz),ctx.currentTime,0.03);
-    }
-  });
-}
-function setSemi(v){
-  semi=Math.max(-12,Math.min(12,Number(v))); document.getElementById("s-semi").value=semi;
-  var t=(semi>0?"+":"")+semi+(lang==="ru"?" пт":" st");
-  document.getElementById("v-semi").textContent=t; document.getElementById("shift-sub").textContent=t;
-  updFreqs(); renderUI();
-}
-function stepSemi(d){setSemi(semi+d);}
-function setRevShift(v){
-  revShift=Math.max(-12,Math.min(24,Number(v))); document.getElementById("s-rev-shift").value=revShift;
-  document.getElementById("v-rev-shift").textContent=(revShift>0?"+":"")+revShift+(lang==="ru"?" пт":" st");
-  updFreqs();
-}
-function stepRev(d){setRevShift(revShift+d);}
-function buildSelects(){
-  var sel=document.getElementById("unified-select"); sel.innerHTML="";
-  var g1=document.createElement("optgroup"); g1.label=lang==="ru"?"— Миксы —":"— Mixes —";
-  var saved=JSON.parse(localStorage.getItem("q_user_mixes")||"{}");
-  var allM=Object.assign({},BUILTIN_MIXES,saved);
-  Object.keys(allM).forEach(function(k){
-    var o=document.createElement("option"); o.value="mix:"+k; o.textContent=k;
-    if(currentMode==="mix"&&currentKey===k)o.selected=true; g1.appendChild(o);
-  });
-  var g2=document.createElement("optgroup"); g2.label=lang==="ru"?"— Спектры —":"— Spectra —";
-  Object.keys(SPECTRA).forEach(function(k){
-    var o=document.createElement("option"); o.value="spec:"+k; o.textContent=k;
-    if(currentMode==="spec"&&currentKey===k)o.selected=true; g2.appendChild(o);
-  });
-  sel.appendChild(g1); sel.appendChild(g2);
-  var scSel=document.getElementById("arp-scale"); scSel.innerHTML="";
-  SCALES.forEach(function(s,idx){
-    var o=document.createElement("option"); o.value=idx; o.textContent=lang==="ru"?s.ru:s.en;
-    if(idx===arpScaleIdx)o.selected=true; scSel.appendChild(o);
-  });
-}
-document.getElementById("unified-select").onchange=function(e){
-  var p=e.target.value.split(":"); currentMode=p[0]; currentKey=p.slice(1).join(":");
-  if(currentMode==="mix")loadMix(currentKey); else renderUI();
-};
-document.getElementById("btn-all-tab").onclick=function(){
-  if(currentMode==="spec")SPECTRA[currentKey].forEach(function(v){addVoice(v.id,true);});
-};
-document.getElementById("btn-clear").onclick=clearAllVoices;
-document.getElementById("btn-save-mix").onclick=function(){
-  var n=document.getElementById("mix-name").value.trim(); if(!n||activeVoices.size===0)return;
-  var saved=JSON.parse(localStorage.getItem("q_user_mixes")||"{}");
-  var arr=[]; activeVoices.forEach(function(i,id){arr.push({id:id,vol:i.vol,pan:i.pan,wave:i.wave});});
-  saved[n]=arr; localStorage.setItem("q_user_mixes",JSON.stringify(saved));
-  document.getElementById("mix-name").value=""; currentMode="mix"; currentKey=n; buildSelects(); renderUI();
-};
-function addCustom(){
-  var raw=document.getElementById("custom-hz").value.replace(",",".").trim();
-  var hz=parseFloat(raw); if(!hz||hz<1||hz>20000)return;
-  var nm=document.getElementById("custom-name").value.trim()||"Custom ✨";
-  var v={id:"c_"+Date.now(),name:nm,hz:hz,isCustom:true};
-  ALL_VOICES[v.id]=v; customVoices.push(v); localStorage.setItem("q_custom_v",JSON.stringify(customVoices));
-  document.getElementById("custom-hz").value=""; document.getElementById("custom-name").value=""; addVoice(v.id,true);
-}
-document.getElementById("btn-add-custom").onclick=addCustom;
-document.getElementById("custom-hz").onkeydown=function(e){if(e.key==="Enter")addCustom();};
-document.getElementById("play-toggle").onclick=function(){
-  initAudio();
-  if(!isPlaying){
-    if(ctx.state==="suspended")ctx.resume();
-    isPlaying=true; activeVoices.forEach(function(_,id){startVoiceNode(id);}); restartArp();
-    var b=document.getElementById("play-toggle");
-    b.textContent=lang==="ru"?"❚❚ Пауза":"❚❚ Pause"; b.classList.add("playing");
-  }else{
-    isPlaying=false; activeVoices.forEach(function(it){stopVoiceNode(it);}); restartArp();
-    var b=document.getElementById("play-toggle");
-    b.textContent=lang==="ru"?"▶ Слушать":"▶ Listen"; b.classList.remove("playing");
-  }
-};
-document.getElementById("s-freq").oninput=function(e){
-  var v=e.target.value/100; document.getElementById("v-freq").textContent=e.target.value+"%";
-  if(ctx){masterGain.gain.setTargetAtTime(v,ctx.currentTime,0.02);shimOscBus.gain.setTargetAtTime(v,ctx.currentTime,0.02);}
-};
-document.getElementById("arp-toggle").onclick=function(e){
-  arpOn=!arpOn; e.target.textContent=arpOn?(lang==="ru"?"Вкл":"On"):(lang==="ru"?"Выкл":"Off");
-  e.target.classList.toggle("on",arpOn); initAudio(); restartArp();
-};
-document.getElementById("s-arp-vol").oninput=function(e){
-  document.getElementById("v-arp-vol").textContent=e.target.value+"%";
-  if(arpGain)arpGain.gain.setTargetAtTime(e.target.value/100,ctx.currentTime,0.02); restartArp();
-};
-document.getElementById("arp-scale").onchange=function(e){arpScaleIdx=Number(e.target.value);genMotif();};
-document.getElementById("s-arp-rate").oninput=function(e){arpIdx=Number(e.target.value);restartArp();};
-document.getElementById("arp-new-motif").onclick=function(e){
-  genMotif(); var b=e.target; b.classList.add("accent");
-  b.textContent=lang==="ru"?"✓ Обновлено":"✓ Updated";
-  setTimeout(function(){b.classList.remove("accent");b.textContent=I18N[lang].newMotif;},600);
-};
-document.getElementById("s-arp-rep").oninput=function(e){
-  arpRep=Number(e.target.value); document.getElementById("v-arp-rep").textContent=arpRep+"%";
-  if(arpRep>=100&&!arpMotif.length)genMotif();
-};
-document.getElementById("glide-toggle").onclick=function(e){
-  glideOn=!glideOn; e.target.textContent=glideOn?(lang==="ru"?"Вкл":"On"):(lang==="ru"?"Выкл":"Off");
-  e.target.classList.toggle("on",glideOn); if(!glideOn)stopGlide();
-};
-document.getElementById("s-glide").oninput=function(e){
-  glideSec=Number(e.target.value)/1000; document.getElementById("v-glide").textContent=e.target.value+" ms";
-};
-function curveMs(val,min,max){var t=val/1000;return Math.round(min+(max-min)*t*t);}
-document.getElementById("s-atk").oninput=function(e){var ms=curveMs(e.target.value,5,600);arpAtk=ms/1000;document.getElementById("v-atk").textContent=ms+" ms";};
-document.getElementById("s-dec").oninput=function(e){var ms=curveMs(e.target.value,20,800);arpDec=ms/1000;document.getElementById("v-dec").textContent=ms+" ms";};
-document.getElementById("s-sus").oninput=function(e){arpSus=e.target.value/100;document.getElementById("v-sus").textContent=e.target.value+"%";};
-document.getElementById("s-rel").oninput=function(e){var ms=curveMs(e.target.value,30,2000);arpRel=ms/1000;document.getElementById("v-rel").textContent=ms+" ms";};
-function updFlt(){
-  var hp=Math.round(20*Math.pow(400,document.getElementById("s-fhp").value/100));
-  var lp=Math.round(60*Math.pow(333.3,document.getElementById("s-flp").value/100));
-  var q=0.7+(document.getElementById("s-fres").value/100)*17;
-  document.getElementById("v-fhp").textContent=hp+" Hz";
-  document.getElementById("v-flp").textContent=lp+" Hz";
-  document.getElementById("v-fres").textContent=document.getElementById("s-fres").value+"%";
-  if(ctx){
-    fHP.frequency.setTargetAtTime(hp,ctx.currentTime,0.02); fLP.frequency.setTargetAtTime(lp,ctx.currentTime,0.02);
-    fHP.Q.setTargetAtTime(q,ctx.currentTime,0.02); fLP.Q.setTargetAtTime(q,ctx.currentTime,0.02); updFilterBypass();
-  }
-}
-["s-fhp","s-flp","s-fres"].forEach(function(id){document.getElementById(id).oninput=updFlt;});
-document.getElementById("s-lofi").oninput=function(e){var v=Number(e.target.value);document.getElementById("v-lofi").textContent=v===0?"0% (Bypass)":v+"%";if(ctx)setLofiBypass(v>0);};
-document.getElementById("s-sr").oninput=function(e){var t=e.target.value/100;lofiSrHz=Math.round(400+8600*t*t);document.getElementById("v-sr").textContent=lofiSrHz>=1000?(lofiSrHz/1000).toFixed(1)+" kHz":lofiSrHz+" Hz";};
-document.getElementById("s-clip").oninput=function(e){lofiClip=Number(e.target.value);document.getElementById("v-clip").textContent=lofiClip+"%";if(lofiShape)lofiShape.curve=makeClipCurve(lofiClip);};
-document.getElementById("s-dly").oninput=function(e){var v=Number(e.target.value);document.getElementById("v-dly").textContent=v===0?"0% (Bypass)":v+"%";if(ctx){setDlyBypass(v>0);dlyOut.gain.setTargetAtTime((v/100)*0.75,ctx.currentTime,0.02);}};
-document.getElementById("s-dly-fb").oninput=function(e){document.getElementById("v-dly-fb").textContent=e.target.value+"%";if(ctx){var fb=e.target.value/100;dlyFbL.gain.setTargetAtTime(fb,ctx.currentTime,0.02);dlyFbR.gain.setTargetAtTime(fb,ctx.currentTime,0.02);}};
-document.getElementById("s-dly-t").oninput=function(e){dlyIdx=Number(e.target.value);updDlyTime();};
-document.getElementById("dly-pp").onclick=function(e){dlyPP=!dlyPP;e.target.textContent=(lang==="ru"?"Пинг-Понг: ":"Ping-Pong: ")+(dlyPP?(lang==="ru"?"Вкл":"On"):(lang==="ru"?"Выкл":"Off"));e.target.classList.toggle("on",dlyPP);updDlyTime();};
-document.getElementById("s-rev").oninput=function(e){var v=Number(e.target.value);document.getElementById("v-rev").textContent=v===0?"0% (Bypass)":v+"%";if(ctx){setShimBypass(v>0);shimOut.gain.setTargetAtTime((v/100)*0.7,ctx.currentTime,0.02);}};
-document.getElementById("s-room").oninput=function(e){roomPct=Number(e.target.value);document.getElementById("v-room").textContent=roomPct+"%";updRoom();};
-document.getElementById("s-dens").oninput=function(e){densPct=Number(e.target.value);document.getElementById("v-dens").textContent=densPct+"%";updRoom();};
-document.getElementById("s-rev-fb").oninput=function(e){revFbPct=Number(e.target.value);document.getElementById("v-rev-fb").textContent=revFbPct+"%";updRoom();};
-document.getElementById("s-rev-pre").oninput=function(e){var ms=Number(e.target.value);document.getElementById("v-rev-pre").textContent=ms+" ms";if(shimPre)shimPre.delayTime.setTargetAtTime(ms/1000,ctx.currentTime,0.02);};
-document.getElementById("s-rev-shift").oninput=function(e){setRevShift(e.target.value);};
-document.getElementById("s-semi").oninput=function(e){setSemi(e.target.value);};
-document.getElementById("s-noise").oninput=function(e){initAudio();if(ctx.state==="suspended")ctx.resume();document.getElementById("v-noise").textContent=e.target.value+"%";noiseGain.gain.setTargetAtTime((e.target.value/100)*0.4,ctx.currentTime,0.02);};
-document.getElementById("s-hp").oninput=function(e){var hz=Math.round(20*Math.pow(400,e.target.value/100));document.getElementById("v-hp").textContent=hz+" Hz";if(noiseHP)noiseHP.frequency.setTargetAtTime(hz,ctx.currentTime,0.02);};
-document.getElementById("s-lp").oninput=function(e){var hz=Math.round(60*Math.pow(333.3,e.target.value/100));document.getElementById("v-lp").textContent=hz+" Hz";if(noiseLP)noiseLP.frequency.setTargetAtTime(hz,ctx.currentTime,0.02);};
-document.getElementById("n-lfo-pan").onclick=function(e){nLfoPan=!nLfoPan;e.target.classList.toggle("on",nLfoPan);initAudio();if(nLfoPan)lfoPanDepth.connect(noisePan.pan);else{try{lfoPanDepth.disconnect(noisePan.pan);}catch(x){}noisePan.pan.value=0;}};
-document.getElementById("n-lfo-amp").onclick=function(e){nLfoAmp=!nLfoAmp;e.target.classList.toggle("on",nLfoAmp);initAudio();if(nLfoAmp)lfoAmpDepth.connect(noiseAmp.gain);else{try{lfoAmpDepth.disconnect(noiseAmp.gain);}catch(x){}noiseAmp.gain.value=1;}};
-function setupDivs(boxId,isArp){
-  var box=document.getElementById(boxId); box.innerHTML="";
-  [{l:"1/1",v:1},{l:"T",v:2/3},{l:"D",v:1.5}].forEach(function(d){
-    var b=document.createElement("button");
-    b.className="chip"+((isArp?arpDiv:dlyDiv)===d.v?" on":""); b.textContent=d.l;
-    b.onclick=function(){if(isArp){arpDiv=d.v;restartArp();}else{dlyDiv=d.v;updDlyTime();}setupDivs(boxId,isArp);};
-    box.appendChild(b);
-  });
-}
-setupDivs("arp-div-chips",true); setupDivs("dly-div-chips",false);
-[1,2,3].forEach(function(o){
-  var b=document.createElement("button");
-  b.className="chip"+(arpOct===o?" on":""); b.textContent=o+" Oct";
-  b.onclick=function(){
-    arpOct=o; document.querySelectorAll("#arp-oct-chips .chip").forEach(function(x){x.classList.remove("on");});
-    b.classList.add("on"); genMotif();
-  };
-  document.getElementById("arp-oct-chips").appendChild(b);
-});
-function setupLFO(hzId,dId,lblId,chipsId,isPan){
-  var hzEl=document.getElementById(hzId), dEl=document.getElementById(dId), box=document.getElementById(chipsId);
-  var upd=function(){
-    var hz=Number(hzEl.value), d=Number(dEl.value);
-    document.getElementById(lblId).textContent=hz.toFixed(2)+" Hz · "+d+"%";
-    if(isPan&&panTimer){clearInterval(panTimer);panTimer=null;}
-    if(!isPan&&ampTimer){clearInterval(ampTimer);ampTimer=null;}
-    if(!ctx)return; var mode=isPan?panMode:ampMode;
-    if(mode==="sin"){
-      if(isPan){lfoPanOsc.frequency.setTargetAtTime(hz,ctx.currentTime,0.02);lfoPanDepth.gain.setTargetAtTime(d/100,ctx.currentTime,0.02);}
-      else{lfoAmpOsc.frequency.setTargetAtTime(hz,ctx.currentTime,0.02);lfoAmpDepth.gain.setTargetAtTime((d/100)*0.45,ctx.currentTime,0.02);}
-    }else{
-      if(isPan){lfoPanDepth.gain.setTargetAtTime(0,ctx.currentTime,0.01);if(d>0)panTimer=setInterval(function(){lfoPanNode.pan.setTargetAtTime((Math.random()*2-1)*(d/100),ctx.currentTime,0.005);},1000/hz);}
-      else{lfoAmpDepth.gain.setTargetAtTime(0,ctx.currentTime,0.01);if(d>0)ampTimer=setInterval(function(){lfoAmpGain.gain.setTargetAtTime(1-(Math.random()*(d/100)*0.8),ctx.currentTime,0.005);},1000/hz);}
-    }
-  };
-  hzEl.oninput=upd; dEl.oninput=upd;
-  var sinB=document.getElementById(isPan?"pan-m-sin":"amp-m-sin"), rndB=document.getElementById(isPan?"pan-m-rnd":"amp-m-rnd");
-  sinB.onclick=function(){if(isPan)panMode="sin";else ampMode="sin";sinB.classList.add("on");rndB.classList.remove("on");upd();};
-  rndB.onclick=function(){if(isPan)panMode="rnd";else ampMode="rnd";rndB.classList.add("on");sinB.classList.remove("on");upd();};
-  box.innerHTML="";
-  LFO_PRESETS.forEach(function(p){
-    var c=document.createElement("button"); c.className="chip"; c.textContent=lang==="ru"?p.ru:p.en;
-    c.onclick=function(){hzEl.value=p.hz;if(Number(dEl.value)===0)dEl.value=50;upd();};
-    box.appendChild(c);
-  });
-}
-var I18N={
-  ru:{wave:"Волна",osc:"Осцилляторы",oscSub:"Миксы и спектры",addAll:"+ Вся вкладка",clear:"Очистить всё",save:"Сохранить",add:"+ Добавить",mixer:"Микшер",freqs:"Частоты",arp:"Арпеджиатор",arpMix:"Громкость микса",arpRate:"Скорость (ноты)",newMotif:"Новый мотив",arpRep:"Повторы (100% = луп)",glide:"Питч Глайд (бенд)",glideT:"Время глайда",atk:"Атака (Attack)",dec:"Спад (Decay)",sus:"Удержание (Sustain)",rel:"Затухание (Release)",flt:"Фильтр (перед эффектами)",hp:"Низ (срез)",lp:"Верх (срез)",res:"Резонанс",clip:"Клиппинг",dly:"Дилей",dlyFb:"Фидбек",dlyTime:"Время (ноты)",rev:"Реверберация",room:"Размер комнаты",dens:"Плотность (Density)",preDly:"Предзадержка (Pre-Delay)",revShift:"Сдвиг отражений (тап = +12)",noise:"Шум",lfoPan:"Качание (LFO панорамы)",lfoAmp:"Дыхание (LFO громкости)",shift:"Смещение",trans:"Транспозиция аккорда (тап = 0)"},
-  en:{wave:"Wave",osc:"Oscillators",oscSub:"Mixes & Spectra",addAll:"+ Add Tab",clear:"Clear All",save:"Save",add:"+ Add",mixer:"Mixer",freqs:"Frequencies",arp:"Arpeggiator",arpMix:"Arp Mix Level",arpRate:"Rate (Notes)",newMotif:"New Motif",arpRep:"Repeats (100% = Loop)",glide:"Pitch Glide (Bend)",glideT:"Glide Time",atk:"Attack",dec:"Decay",sus:"Sustain",rel:"Release",flt:"Filter (Pre-FX)",hp:"Low Cut (HP)",lp:"High Cut (LP)",res:"Resonance",clip:"Clipping",dly:"Delay",dlyFb:"Feedback",dlyTime:"Time (Notes)",rev:"Reverb",room:"Room Size",dens:"Density",preDly:"Pre-Delay",revShift:"Reflection Shift (tap = +12)",noise:"Noise",lfoPan:"Pan Sway (LFO)",lfoAmp:"Amp Breath (LFO)",shift:"Shift",trans:"Chord Transpose (tap = 0)"}
-};
-function applyLang(){
-  document.querySelectorAll("[data-i18n]").forEach(function(el){
-    var k=el.getAttribute("data-i18n"); if(I18N[lang][k])el.textContent=I18N[lang][k];
-  });
-  document.getElementById("play-toggle").textContent=isPlaying?(lang==="ru"?"❚❚ Пауза":"❚❚ Pause"):(lang==="ru"?"▶ Слушать":"▶ Listen");
-  buildSelects();
-  setupLFO("s-lfo-pan-hz","s-lfo-pan-d","v-lfo-pan","chips-lfo-pan",true);
-  setupLFO("s-lfo-amp-hz","s-lfo-amp-d","v-lfo-amp","chips-lfo-amp",false);
-  renderUI();
-}
-document.getElementById("lang-toggle").onclick=function(){lang=lang==="ru"?"en":"ru";applyLang();};
-var ecoOn=false;
-document.getElementById("eco-toggle").onclick=function(e){
-  ecoOn=!ecoOn; document.body.classList.toggle("eco",ecoOn); e.target.classList.toggle("on",ecoOn);
-  if(!ecoOn)drawScope();
-};
-var cvs=document.getElementById("scope"), g=cvs.getContext("2d");
-function drawScope(){
-  if(ecoOn)return;
-  requestAnimationFrame(drawScope);
-  if(cvs.width!==cvs.clientWidth||cvs.height!==cvs.clientHeight){cvs.width=cvs.clientWidth;cvs.height=cvs.clientHeight;}
-  var w=cvs.width, h=cvs.height; g.clearRect(0,0,w,h);
-  g.strokeStyle="rgba(239,68,68,0.14)"; g.lineWidth=1; g.beginPath(); g.moveTo(0,h/2); g.lineTo(w,h/2); g.stroke();
-  var grad=g.createLinearGradient(0,0,w,0);
-  grad.addColorStop(0,"#dc2626"); grad.addColorStop(0.5,"#ef4444"); grad.addColorStop(1,"#fda4af");
-  g.strokeStyle=grad; g.lineWidth=2.5; g.shadowColor="rgba(239,68,68,0.55)"; g.shadowBlur=10; g.beginPath();
-  if(analyser&&(isPlaying||Number(document.getElementById("s-noise").value)>0)){
-    var arr=new Uint8Array(analyser.frequencyBinCount); analyser.getByteTimeDomainData(arr);
-    for(var i=0;i<arr.length;i++){var x=(i/arr.length)*w,y=(arr[i]/128)*(h/2);i===0?g.moveTo(x,y):g.lineTo(x,y);}
-  }else{g.moveTo(0,h/2);g.lineTo(w,h/2);}
-  g.stroke(); g.shadowBlur=0;
-}
-applyLang(); loadMix("Музыка сфер 1"); updDlyTime(); restartArp(); drawScope();
-</script>
-<script src="patch.js"></script>
-<script src="turbo.js"></script>
-<script src="rec.js"></script>
+<script src="data.js"></script><script src="audio.js"></script><script src="ui.js"></script><script src="rec.js"></script>
 </body>
 </html>
